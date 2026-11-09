@@ -42,9 +42,14 @@ const ACTION_LABEL: Record<string, string> = {
   "consent.marketing_granted": "Newsletter-Einwilligung erteilt",
   "consent.marketing_revoked": "Newsletter-Einwilligung widerrufen",
   "system.seeded": "Testdaten eingespielt",
+  "wallet.pass_downloaded": "Wallet-Pass geladen",
+  "wallet.revoked": "Wallet-Pass widerrufen",
+  "scan.rejected_wallet_revoked": "Widerrufener Wallet-Pass",
+  "scan.rejected_wallet_bad_signature": "Manipulierter Wallet-Pass",
+  "scan.rejected_wallet_malformed": "Ungültiger Wallet-Pass",
 };
 
-const SECURITY = new Set(["scan.replay_rejected", "scan.rejected_bad_signature", "scan.unknown_card", "reward.redeem_rejected", "stamp.rejected_blocked"]);
+const SECURITY = new Set(["scan.replay_rejected", "scan.rejected_bad_signature", "scan.rejected_wallet_revoked", "scan.rejected_wallet_bad_signature", "scan.unknown_card", "reward.redeem_rejected", "stamp.rejected_blocked"]);
 const PAGE = 50;
 
 export default async function AuditPage({ searchParams }: PageProps<"/admin/protokoll">) {

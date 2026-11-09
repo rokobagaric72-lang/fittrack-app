@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPushToUser } from "@/lib/push";
+import { notifyWalletUpdate } from "@/lib/wallet/apple";
 import { serverEnv } from "@/lib/env";
 import { fail, json } from "@/lib/http";
 
@@ -33,9 +34,10 @@ export async function GET(request: Request) {
       .eq("source", "birthday")
       .gte("earned_at", since);
     await Promise.all(
-      (rows ?? []).map((r) =>
+      (rows ?? []).flatMap((r) => [
+        notifyWalletUpdate({ customerId: r.customer_id }),
         sendPushToUser(r.customer_id, { title: "Alles Gute zum Geburtstag! 🎂", body: `Mokkabaz schenkt Ihnen „${r.title}“.` }),
-      ),
+      ]),
     );
   }
   return json({ ok: true, granted: count });

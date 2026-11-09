@@ -74,3 +74,39 @@ export function verifyQrToken(
   if (exp + CLOCK_SKEW_SECONDS < now) return { ok: false, error: "expired" };
   return { ok: true, publicId, nonce, expiresAt: exp };
 }
+
+/* ------------------------------------------------------------------ */
+/* Apple-Wallet-Token                                                   */
+/* ------------------------------------------------------------------ */
+/**
+ * Wallet-Pässe zeigen einen STATISCHEN Barcode. Er ist signiert und enthält
+ * eine Versionsnummer: Erhöht der Admin die Version (Pass widerrufen), wird
+ * der alte Barcode ungültig.  Format: MKBW1.<publicId>.<version>.<signatur>
+ */
+const WALLET_PREFIX = "MKBW1";
+
+export function createWalletToken(publicId: string, version: number, secret: string) {
+  assertSecret(secret);
+  if (!PUBLIC_ID_RE.test(publicId) || !Number.isInteger(version) || version < 1) throw new Error("Ungültige Wallet-Daten");
+  const payload = `${WALLET_PREFIX}.${publicId}.${version}`;
+  return `${payload}.${sign(`wallet:${payload}`, secret)}`;
+}
+
+export type WalletVerifyResult =
+  | { ok: true; publicId: string; version: number }
+  | { ok: false; error: "malformed" | "bad_signature" };
+
+export function verifyWalletToken(token: unknown, secret: string): WalletVerifyResult {
+  assertSecret(secret);
+  if (typeof token !== "string" || token.length > 200) return { ok: false, error: "malformed" };
+  const parts = token.trim().split(".");
+  if (parts.length !== 4) return { ok: false, error: "malformed" };
+  const [prefix, publicId, versionStr, sig] = parts;
+  if (prefix !== WALLET_PREFIX || !PUBLIC_ID_RE.test(publicId) || !/^\d{1,6}$/.test(versionStr) || !SIG_RE.test(sig)) {
+    return { ok: false, error: "malformed" };
+  }
+  const expected = Buffer.from(sign(`wallet:${prefix}.${publicId}.${versionStr}`, secret));
+  const given = Buffer.from(sig);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return { ok: false, error: "bad_signature" };
+  return { ok: true, publicId, version: Number(versionStr) };
+}

@@ -146,7 +146,7 @@ function ScannerView({ onToken, onCode, busy }: { onToken: (t: string) => void; 
           (result) => {
             if (handledRef.current) return;
             const data = result.data.trim();
-            if (!data.startsWith("MKB1.")) return; // fremde QR-Codes ignorieren
+            if (!data.startsWith("MKB1.") && !data.startsWith("MKBW1.")) return; // fremde QR-Codes ignorieren
             handledRef.current = true;
             scanner.stop();
             onTokenRef.current(data);

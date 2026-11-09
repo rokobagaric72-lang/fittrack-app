@@ -3,6 +3,7 @@ import { requireCustomer } from "@/lib/auth";
 import { loadCardState } from "@/lib/data/customer";
 import { CardDashboard } from "@/components/customer/card-dashboard";
 import { publicEnv } from "@/lib/env";
+import { isAppleWalletConfigured } from "@/lib/wallet/apple";
 
 export const metadata: Metadata = { title: "Meine Stempelkarte" };
 
@@ -17,6 +18,7 @@ export default async function CardPage({ searchParams }: PageProps<"/karte">) {
       referralCode={session.profile.referral_code}
       siteUrl={publicEnv.siteUrl}
       welcome={willkommen === "1"}
+      appleWallet={isAppleWalletConfigured()}
     />
   );
 }

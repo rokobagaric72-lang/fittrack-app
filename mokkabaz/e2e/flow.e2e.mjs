@@ -198,8 +198,7 @@ try {
   const qr4 = await api(cp, "/api/card/qr", null, "GET");
   const s4 = await api(sp2, "/api/staff/scan", { token: qr4.body.token });
   ok(s4.body.customer.blocked === true, "Gesperrter Kunde wird beim Scan markiert");
-  ap.once("dialog", (d) => d.accept());
-  await ap.click("button:has-text('Entsperren')");
+  await ap.click("button:has-text('Entsperren')"); // ohne Rückfrage
   await ap.waitForSelector("text=Konto entsperrt.");
 
   // Alle Admin-Seiten laden
@@ -247,6 +246,56 @@ try {
   // Kunde kommt nicht in den Mitarbeiterbereich
   await cp.goto(BASE + "/mitarbeiter");
   ok(cp.url().includes("/mitarbeiter/login"), "Kunde wird aus Mitarbeiterbereich ausgesperrt");
+
+  // ------------------------------------------------------------ Apple Wallet (nur wenn konfiguriert)
+  const passResp = await cp.evaluate(async () => {
+    const r = await fetch("/api/wallet/apple");
+    const buf = new Uint8Array(await r.arrayBuffer());
+    return { status: r.status, type: r.headers.get("content-type"), bytes: Array.from(buf) };
+  });
+  if (passResp.status === 503) {
+    console.log("Apple Wallet: nicht konfiguriert – übersprungen");
+  } else {
+    console.log("Apple Wallet");
+    ok(passResp.status === 200 && passResp.type === "application/vnd.apple.pkpass", "Kunde lädt .pkpass herunter");
+    const { writeFileSync, readFileSync } = await import("node:fs");
+    const pkpass = path.join(dir, "karte.pkpass");
+    writeFileSync(pkpass, Buffer.from(passResp.bytes));
+    const out = path.join(dir, "pass");
+    execFileSync("unzip", ["-q", "-o", pkpass, "-d", out]);
+    const pass = JSON.parse(readFileSync(path.join(out, "pass.json"), "utf8"));
+    const manifest = JSON.parse(readFileSync(path.join(out, "manifest.json"), "utf8"));
+    ok(Boolean(readFileSync(path.join(out, "signature")).length) && manifest["strip@2x.png"] && manifest["icon.png"], "Pass ist signiert und enthält Manifest, Icon und Stempel-Grafik");
+    ok(pass.storeCard.headerFields[0].value.endsWith("/10") && pass.barcodes[0].message.startsWith("MKBW1."), `Pass zeigt Stempelstand (${pass.storeCard.headerFields[0].value}) und Wallet-Barcode`);
+    ok(!pass.barcodes[0].message.includes("@"), "Wallet-Barcode ohne personenbezogene Daten");
+
+    // Apple Web-Service: Gerät registrieren, Änderungen abfragen, Pass laden
+    const auth = { Authorization: `ApplePass ${pass.authenticationToken}`, "Content-Type": "application/json" };
+    const base = `${BASE}/api/wallet/apple/v1`;
+    const reg = await fetch(`${base}/devices/e2edevice/registrations/${pass.passTypeIdentifier}/${pass.serialNumber}`, { method: "POST", headers: auth, body: JSON.stringify({ pushToken: "ab".repeat(32) }) });
+    ok(reg.status === 201, "Gerät registriert sich für Updates (201)");
+    const bad = await fetch(`${base}/devices/e2edevice/registrations/${pass.passTypeIdentifier}/${pass.serialNumber}`, { method: "POST", headers: { ...auth, Authorization: "ApplePass falsch" }, body: JSON.stringify({ pushToken: "ab".repeat(32) }) });
+    ok(bad.status === 401, "Falsches Pass-Token wird abgelehnt (401)");
+    const list = await fetch(`${base}/devices/e2edevice/registrations/${pass.passTypeIdentifier}?passesUpdatedSince=0`);
+    const listJson = await list.json();
+    ok(listJson.serialNumbers.includes(pass.serialNumber), "Geänderte Pässe werden gemeldet");
+    const latest = await fetch(`${base}/passes/${pass.passTypeIdentifier}/${pass.serialNumber}`, { headers: auth });
+    ok(latest.status === 200 && latest.headers.get("content-type") === "application/vnd.apple.pkpass", "Aktueller Pass wird ausgeliefert");
+
+    // Mitarbeiter scannt Wallet-Barcode
+    const ws = await api(sp2, "/api/staff/scan", { token: pass.barcodes[0].message });
+    ok(ws.status === 200 && ws.body.customer.name === "Erika Mustermann", "Wallet-Barcode öffnet die Kundenkarte");
+    const forged = pass.barcodes[0].message.replace(/\.(\d+)\./, ".99.");
+    ok((await api(sp2, "/api/staff/scan", { token: forged })).body.error === "bad_signature", "Manipulierter Wallet-Barcode abgelehnt");
+
+    // Admin widerruft → alter Barcode ungültig
+    await ap.goto(BASE + `/admin/kunden?q=${encodeURIComponent(email)}`);
+    await ap.click("text=Erika Mustermann");
+    ap.once("dialog", (d) => d.accept());
+    await ap.click("button:has-text('Wallet-Pass widerrufen')");
+    await ap.waitForSelector("text=Wallet-Pass widerrufen. Der alte Barcode");
+    ok((await api(sp2, "/api/staff/scan", { token: pass.barcodes[0].message })).body.error === "revoked", "Widerrufener Wallet-Pass wird abgelehnt");
+  }
 
   // ------------------------------------------------------------ Kundenprofil
   console.log("Profil & DSGVO");

@@ -9,6 +9,7 @@ import { Badge, Card, SectionTitle } from "@/components/ui/card";
 import { QrSheet } from "./qr-sheet";
 import { Celebration } from "./celebration";
 import { InstallHint } from "@/components/pwa/install-hint";
+import { AppleWalletButton } from "./apple-wallet-button";
 import { firstName, formatDate } from "@/lib/format";
 import { REWARD_SOURCE_LABEL } from "@/lib/messages";
 import type { AppNotification, CustomerReward, LoyaltyCard as Card_, Promotion } from "@/lib/types";
@@ -38,12 +39,14 @@ export function CardDashboard({
   referralCode,
   siteUrl,
   welcome,
+  appleWallet,
 }: {
   initial: CardStatePayload;
   name: string;
   referralCode: string;
   siteUrl: string;
   welcome?: boolean;
+  appleWallet?: boolean;
 }) {
   const [state, setState] = useState(initial);
   const [animateFrom, setAnimateFrom] = useState<number | null>(welcome ? 0 : null);
@@ -190,6 +193,7 @@ export function CardDashboard({
         <p className="mt-2 text-center text-xs text-coffee-800/60">
           Zeigen Sie den Code an der Kasse – unser Team stempelt für Sie.
         </p>
+        {appleWallet && !state.blocked && <AppleWalletButton />}
       </div>
 
       {state.rewards.length > 0 && (

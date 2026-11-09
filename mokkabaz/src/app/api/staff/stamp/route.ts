@@ -4,6 +4,7 @@ import { assertRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { errorMessage } from "@/lib/messages";
 import { sendPushToUser } from "@/lib/push";
+import { notifyWalletUpdate } from "@/lib/wallet/apple";
 import { assertSameOrigin, clientIp, fail, handleRouteError, json } from "@/lib/http";
 
 const Body = z.object({
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
       });
     }
 
+    if (!data.duplicate && data.customer_id) after(() => notifyWalletUpdate({ customerId: data.customer_id }));
     const newRewards = (data.new_rewards ?? []) as { title: string }[];
     if (newRewards.length > 0 && data.customer_id) {
       after(() =>

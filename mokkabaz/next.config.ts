@@ -11,7 +11,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["web-push"],
+  serverExternalPackages: ["web-push", "@resvg/resvg-js", "passkit-generator"],
   turbopack: {
     rules: {
       "*.css": {

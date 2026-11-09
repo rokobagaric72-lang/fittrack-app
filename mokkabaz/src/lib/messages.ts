@@ -20,6 +20,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   reason_required: "Bitte eine Begründung angeben.",
   cannot_modify_self: "Das eigene Konto kann hier nicht geändert werden.",
   not_found: "Nicht gefunden.",
+  wallet_revoked: "Dieser Wallet-Pass wurde widerrufen. Bitte die aktuelle Karte zeigen lassen.",
+  not_configured: "Diese Funktion ist noch nicht eingerichtet.",
 };
 
 export function errorMessage(code: string | undefined | null) {

@@ -70,3 +70,23 @@ describe("Zeitzonen-Helfer (Europe/Berlin)", () => {
     expect(toBerlinYmd("2026-11-09T23:30:00Z")).toBe("2026-11-10");
   });
 });
+
+import { createWalletToken, verifyWalletToken } from "../qr-token";
+
+describe("Wallet-Token", () => {
+  const S = "test-secret-test-secret-test-secret-123";
+  const ID = "0123456789abcdef0123456789abcdef";
+  it("ist verifizierbar und enthält die Version", () => {
+    const t = createWalletToken(ID, 3, S);
+    expect(verifyWalletToken(t, S)).toEqual({ ok: true, publicId: ID, version: 3 });
+  });
+  it("lehnt geänderte Version ab", () => {
+    const t = createWalletToken(ID, 1, S).split(".");
+    t[2] = "2";
+    expect(verifyWalletToken(t.join("."), S)).toEqual({ ok: false, error: "bad_signature" });
+  });
+  it("ist nicht mit QR-Token austauschbar", () => {
+    expect(verifyWalletToken(createQrToken(ID, S).token, S).ok).toBe(false);
+    expect(verifyQrToken(createWalletToken(ID, 1, S), S).ok).toBe(false);
+  });
+});

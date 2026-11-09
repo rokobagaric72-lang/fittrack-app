@@ -7,6 +7,8 @@ import { z } from "zod";
 import { assertRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { after } from "next/server";
+import { notifyWalletUpdate } from "@/lib/wallet/apple";
 
 export interface FormState {
   error?: string;
@@ -49,6 +51,7 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
       p_ip: await ip(),
     });
   }
+  if (parsed.data.full_name !== session.profile.full_name) after(() => notifyWalletUpdate({ customerId: session.userId }));
   revalidatePath("/profil");
   return { success: "Ihre Angaben wurden gespeichert." };
 }

@@ -12,6 +12,7 @@ import { Input, Select } from "@/components/ui/form";
 import {
   adjustStampsAction,
   cancelRewardAction,
+  revokeWalletAction,
   grantRewardAction,
   setBlockedAction,
   setRoleAction,
@@ -192,6 +193,10 @@ export default async function CustomerDetailPage({ params }: PageProps<"/admin/k
                       <SubmitButton variant={profile.is_blocked ? "secondary" : "danger"} >
                         {profile.is_blocked ? "Entsperren" : "Konto sperren"}
                       </SubmitButton>
+                </ActionForm>
+                <ActionForm action={revokeWalletAction} confirm="Wallet-Pass widerrufen? Der bisherige Barcode im Apple Wallet wird ungültig (z. B. bei verlorenem Handy).">
+                  <input type="hidden" name="customerId" value={profile.id} />
+                  <SubmitButton variant="secondary">Wallet-Pass widerrufen</SubmitButton>
                 </ActionForm>
                 <ActionForm action={setRoleAction} confirm="Rolle wirklich ändern?">
                                         <input type="hidden" name="userId" value={profile.id} />

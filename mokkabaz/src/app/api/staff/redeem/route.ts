@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { z } from "zod";
+import { notifyWalletUpdate } from "@/lib/wallet/apple";
 import { assertRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { errorMessage } from "@/lib/messages";
@@ -22,6 +24,14 @@ export async function POST(request: Request) {
     });
     if (error) throw error;
     if (!data?.ok) return fail(data?.error, errorMessage(data?.error), 409);
+    after(async () => {
+      const { data: cr } = await createAdminClient()
+        .from("customer_rewards")
+        .select("customer_id")
+        .eq("id", parsed.data.rewardId)
+        .maybeSingle();
+      if (cr) await notifyWalletUpdate({ customerId: cr.customer_id });
+    });
     return json(data);
   } catch (err) {
     return handleRouteError(err);

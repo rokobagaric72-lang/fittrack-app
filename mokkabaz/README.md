@@ -16,8 +16,9 @@ Kunden sammeln Stempel per QR-Code. Das Team stempelt mit der Smartphone-Kamera,
 5. [Benötigte Zugangsdaten](#benötigte-zugangsdaten)
 6. [Tests](#tests)
 7. [Projektstruktur](#projektstruktur)
-8. [Erweiterungen (Wallet u. a.)](#erweiterungen)
-9. [Checkliste vor dem Livegang](#checkliste-vor-dem-livegang)
+8. [Apple Wallet einrichten](#apple-wallet-einrichten)
+9. [Erweiterungen](#erweiterungen)
+10. [Checkliste vor dem Livegang](#checkliste-vor-dem-livegang)
 
 ---
 
@@ -178,6 +179,7 @@ Andere Hoster (Node-Server, Docker) funktionieren ebenfalls: `npm run build && n
 | `QR_TOKEN_TTL_SECONDS` | Standard 90 | – |
 | `CRON_SECRET` | beliebiger langer Zufallswert | für Geburtstage |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | `npx web-push generate-vapid-keys` | für Push |
+| `APPLE_TEAM_ID`, `APPLE_PASS_TYPE_ID`, `APPLE_PASS_CERT`, `APPLE_PASS_KEY`, `APPLE_PASS_KEY_PASSPHRASE`, `APPLE_WWDR_CERT` | Apple-Developer-Konto, siehe [Apple Wallet einrichten](#apple-wallet-einrichten) | für Apple Wallet |
 | SMTP-Zugang | E-Mail-Anbieter, wird in Supabase eingetragen | für Produktion |
 
 Ohne VAPID-Schlüssel ist Push deaktiviert. Neue Prämien erscheinen dann trotzdem in der App.
@@ -196,7 +198,7 @@ npm run test:e2e      # End-to-End mit Playwright gegen laufende App + Supabase 
                       # (BASE_URL=http://localhost:3000, ffmpeg für die virtuelle Kamera)
 ```
 
-Der E2E-Test deckt ab: Registrierung mit Empfehlungscode, Anzeige des QR-Codes, **echter Kamera-Scan** (der QR-Code wird als Video in Chromium eingespeist), Doppelklick-Schutz, Live-Aktualisierung der Kundenkarte, Replay- und Manipulationsschutz, Sperrzeit, Prämienfreischaltung, einmaliges Einlösen, Sperren und Entsperren, alle Admin-Seiten, Änderung der Stempelanzahl, Anlegen von Mitarbeitern, Rollentrennung, Profil, Datenexport und Kontolöschung.
+Der E2E-Test deckt ab: Registrierung mit Empfehlungscode, Anzeige des QR-Codes, **echter Kamera-Scan** (der QR-Code wird als Video in Chromium eingespeist), Doppelklick-Schutz, Live-Aktualisierung der Kundenkarte, Replay- und Manipulationsschutz, Sperrzeit, Prämienfreischaltung, einmaliges Einlösen, Sperren und Entsperren, alle Admin-Seiten, Änderung der Stempelanzahl, Anlegen von Mitarbeitern, Rollentrennung, Profil, Datenexport und Kontolöschung. Ist Apple Wallet konfiguriert (lokal mit einem selbst erzeugten Testzertifikat), werden zusätzlich Pass-Download, Signatur, Apple-Web-Service, Wallet-Scan und Widerruf geprüft.
 
 ---
 
@@ -205,7 +207,7 @@ Der E2E-Test deckt ab: Registrierung mit Empfehlungscode, Anzeige des QR-Codes, 
 ```
 mokkabaz/
 ├── supabase/
-│   ├── migrations/      001 Schema · 002 Geschäftslogik (RPCs) · 003 RLS & Rechte
+│   ├── migrations/      001 Schema · 002 Geschäftslogik (RPCs) · 003 RLS & Rechte · 004 Apple Wallet
 │   ├── seed.sql         realistische Testdaten
 │   ├── tests/           SQL-Tests (+ Auth-Stub für Postgres ohne Supabase)
 │   └── config.toml
@@ -228,13 +230,40 @@ mokkabaz/
 
 ---
 
+## Apple Wallet einrichten
+
+Kunden können ihre Stempelkarte auf iPhone und Mac mit **„Zu Apple Wallet hinzufügen“** speichern. Der Pass zeigt den Stempelstand mit Kaffeetassen-Grafik, die nächste Prämie, offene Prämien und einen Barcode zum Scannen. Er **aktualisiert sich automatisch**, sobald gestempelt, eingelöst oder ein Gutschein vergeben wird. Auf dem Sperrbildschirm erscheint dann z. B. „Neuer Stempelstand: 8/10 ☕“.
+
+Der Button erscheint erst, wenn die folgenden Variablen gesetzt sind. Ohne sie ist die Funktion unsichtbar.
+
+**Voraussetzung:** Apple-Developer-Konto (99 €/Jahr) auf den Betreiber.
+
+1. [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list/passTypeId) → *Identifiers* → **Pass Type ID** anlegen, z. B. `pass.de.mokkabaz.stempelkarte` → `APPLE_PASS_TYPE_ID`
+2. Bei der Pass Type ID **Create Certificate** wählen. Die CSR dafür erzeugen mit:
+   ```bash
+   openssl req -new -newkey rsa:2048 -nodes -keyout pass.key -out pass.csr -subj "/CN=Mokkabaz Pass"
+   ```
+   Die erhaltene Datei `pass.cer` umwandeln: `openssl x509 -inform der -in pass.cer -out pass.pem`
+3. Das Apple **WWDR-Zwischenzertifikat G4** von [apple.com/certificateauthority](https://www.apple.com/certificateauthority/) laden und umwandeln:
+   `openssl x509 -inform der -in AppleWWDRCAG4.cer -out wwdr.pem`
+4. Die **Team-ID** (oben rechts im Developer-Account) eintragen → `APPLE_TEAM_ID`
+5. Variablen setzen (base64, einzeilig):
+   ```bash
+   APPLE_PASS_CERT=$(base64 -w0 pass.pem)
+   APPLE_PASS_KEY=$(base64 -w0 pass.key)
+   APPLE_WWDR_CERT=$(base64 -w0 wwdr.pem)
+   ```
+6. `NEXT_PUBLIC_SITE_URL` muss die öffentliche **HTTPS**-Adresse sein. Apple ruft darüber `…/api/wallet/apple/v1/…` für Updates auf.
+
+**Sicherheit:** Ein Wallet-Pass zeigt zwangsläufig einen **festen** Barcode (`MKBW1.<Karten-ID>.<Version>.<Signatur>`). Ein frisch rotierender Code ist im Wallet nicht möglich. Deshalb erzeugt jeder Wallet-Scan eine neue Scan-Sitzung, und die Sperrzeit verhindert Mehrfachstempel. Bei Verlust des Handys kann der Admin den Pass in der Kundenansicht **widerrufen**: Der alte Barcode wird sofort ungültig, und installierte Pässe erhalten automatisch einen neuen. Die App-Karte mit dem rotierenden QR-Code bleibt die sicherste Variante.
+
+Für den Livegang die offizielle Apple-Grafik „Add to Apple Wallet“ verwenden ([Richtlinien](https://developer.apple.com/wallet/add-to-apple-wallet-guidelines/)) und in `src/components/customer/apple-wallet-button.tsx` einsetzen.
+
+Änderungen an der Kartenprämie (z. B. 10 → 8 Stempel) erscheinen in installierten Pässen beim nächsten Stempel dieses Kunden.
+
 ## Erweiterungen
 
-**Apple / Google Wallet (vorbereitet, nicht aktiv).** Die Architektur ist dafür ausgelegt, denn der Kartenstand liegt zentral in `loyalty_cards`. Umsetzung:
-1. Apple: Pass-Type-ID und Zertifikat im Apple Developer Account (99 €/Jahr), Google: Wallet-API-Issuer-Konto
-2. Route `GET /api/wallet/apple` erzeugt eine signierte `.pkpass`-Datei (z. B. mit `passkit-generator`). Route `/api/wallet/google` erzeugt einen „Save to Google Wallet“-JWT (Loyalty Class/Object).
-3. Barcode im Pass: statischer, signierter Token ohne Ablauf mit separater Nonce-Logik. Alternativ zeigt der Pass nur den Kartencode und das Team nutzt die manuelle Eingabe.
-4. Updates des Stempelstands über den Apple-Web-Service bzw. die Google-Wallet-API nach `staff_award_stamps`
+**Google Wallet** ist noch nicht umgesetzt. Möglich wäre eine Loyalty Class/Object über die Google-Wallet-API mit demselben Wallet-Token.
 
 **Weitere Ideen:** Newsletter-Versand an Kunden mit Einwilligung (`marketing_consent`) · mehrere Filialen (`location_id` an Scan-Sitzungen) · Prämienstufen (z. B. 5 und 10 Stempel) · Supabase Realtime statt Polling.
 

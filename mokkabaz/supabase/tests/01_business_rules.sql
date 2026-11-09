@@ -188,6 +188,15 @@ begin
   assert (v_r ->> 'customers_total')::int >= 25, 'Statistik: ' || (v_r ->> 'customers_total');
   assert jsonb_array_length(v_r -> 'daily') = 30, 'Tagesreihe';
 
+  -- 25) Apple Wallet: Scan-Methode 'wallet', Widerruf nur durch Admin
+  select * into v_card from public.loyalty_cards where customer_id = v_lena;
+  v_r := public.staff_open_card(v_staff, 'wallet', v_card.public_id, 'wallet:' || gen_random_uuid());
+  assert (v_r ->> 'ok')::boolean, 'Wallet-Scan: ' || v_r;
+  v_r := public.admin_revoke_wallet(v_staff, v_lena);
+  assert v_r ->> 'error' = 'forbidden', 'Staff darf Wallet nicht widerrufen';
+  v_r := public.admin_revoke_wallet(v_admin, v_lena);
+  assert (v_r ->> 'version')::int = v_card.wallet_version + 1, 'Wallet-Version erhöht: ' || v_r;
+
   raise notice 'Geschäftsregeln: alle Tests bestanden ✔';
 end $$;
 

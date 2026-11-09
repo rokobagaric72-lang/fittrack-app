@@ -7,6 +7,8 @@ import { assertRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { errorMessage } from "@/lib/messages";
 import { berlinToUtc } from "@/lib/format";
+import { after } from "next/server";
+import { notifyWalletUpdate } from "@/lib/wallet/apple";
 
 export interface ActionState {
   error?: string;
@@ -60,6 +62,7 @@ export async function adjustStampsAction(_p: ActionState, fd: FormData): Promise
   });
   if (error) return { error: "Datenbankfehler.", ts: Date.now() };
   revalidatePath(`/admin/kunden/${parsed.data.customerId}`);
+  if (data?.ok) after(() => notifyWalletUpdate({ customerId: parsed.data.customerId }));
   const n = parsed.data.delta;
   return rpcResult(data, n > 0 ? `${n} Stempel gutgeschrieben.` : `${-n} Stempel entfernt.`);
 }
@@ -112,6 +115,7 @@ export async function grantRewardAction(_p: ActionState, fd: FormData): Promise<
     p_ip: ip,
   });
   revalidatePath(`/admin/kunden/${parsed.data.customerId}`);
+  if (data?.ok) after(() => notifyWalletUpdate({ customerId: parsed.data.customerId }));
   return rpcResult(data, "Gutschein vergeben – der Kunde wurde benachrichtigt.");
 }
 
@@ -128,7 +132,18 @@ export async function cancelRewardAction(_p: ActionState, fd: FormData): Promise
     p_ip: ip,
   });
   revalidatePath(`/admin/kunden/${parsed.data.customerId}`);
+  if (data?.ok) after(() => notifyWalletUpdate({ customerId: parsed.data.customerId }));
   return rpcResult(data, "Prämie storniert.");
+}
+
+export async function revokeWalletAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const { session, admin, ip } = await ctx();
+  const id = uuid.safeParse(fd.get("customerId"));
+  if (!id.success) return { error: "Ungültige Anfrage.", ts: Date.now() };
+  const { data } = await admin.rpc("admin_revoke_wallet", { p_admin_id: session.userId, p_customer_id: id.data, p_ip: ip });
+  if (data?.ok) after(() => notifyWalletUpdate({ customerId: id.data }));
+  revalidatePath(`/admin/kunden/${id.data}`);
+  return rpcResult(data, "Wallet-Pass widerrufen. Der alte Barcode ist ungültig, installierte Pässe erhalten automatisch einen neuen.");
 }
 
 /* ---------------- Belohnungen ---------------- */
