@@ -84,12 +84,17 @@ export function QrSheet({
   }, [open]);
 
   // Erfolg anzeigen, wenn während des geöffneten Sheets gestempelt wurde
+  // (onClose über Ref, damit das regelmäßige Neuladen den Timer nicht neu startet)
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     if (!open || !stampEvent || stampEvent.key < openedAt.current) return;
     setSuccess(stampEvent.added);
-    const t = setTimeout(onClose, 3200);
+    const t = setTimeout(() => onCloseRef.current(), 3200);
     return () => clearTimeout(t);
-  }, [stampEvent, open, onClose]);
+  }, [stampEvent, open]);
 
   // ESC schließt
   useEffect(() => {
