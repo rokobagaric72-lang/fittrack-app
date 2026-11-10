@@ -1,4 +1,4 @@
-import { Monogram } from './BrandLogo';
+import { CookieStamp } from './CookieStamp';
 
 interface StampProps {
   index: number;
@@ -10,7 +10,7 @@ interface StampProps {
 }
 
 export function Stamp({ index, filled, animate, delayMs, isReward }: StampProps) {
-  const label = filled ? `Stamp ${index + 1}: collected` : `Stamp ${index + 1}: empty`;
+  const label = filled ? `Stempel ${index + 1}: gesammelt` : `Stempel ${index + 1}: offen`;
 
   return (
     <li className="relative aspect-square" aria-label={label}>
@@ -25,9 +25,7 @@ export function Stamp({ index, filled, animate, delayMs, isReward }: StampProps)
               />
             </svg>
           ) : (
-            <span className="font-display text-[13px] font-medium text-cream-100/35 sm:text-sm">
-              {index + 1}
-            </span>
+            <span className="font-display text-[13px] font-medium text-cream-100/35 sm:text-sm">{index + 1}</span>
           ))}
       </div>
 
@@ -41,13 +39,10 @@ export function Stamp({ index, filled, animate, delayMs, isReward }: StampProps)
             />
           )}
           <div
-            className={`stamp-filled absolute inset-0 flex items-center justify-center rounded-full ${
-              animate ? 'animate-stamp-pop' : ''
-            }`}
+            className={`stamp-cookie absolute inset-[3%] ${animate ? 'animate-stamp-pop' : ''}`}
             style={animate ? { animationDelay: `${delayMs}ms` } : undefined}
           >
-            <span className="stamp-ring absolute inset-[9%] rounded-full" aria-hidden />
-            <Monogram className="relative text-[12px] text-cream-50/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] sm:text-[14px]" />
+            <CookieStamp className="h-full w-full" rotate={index * 47} />
           </div>
         </div>
       )}

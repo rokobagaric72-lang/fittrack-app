@@ -7,9 +7,9 @@ import { WalletButton } from './components/WalletButton';
 import { useLoyaltyCard } from './useLoyaltyCard';
 
 function remainingMessage(remaining: number) {
-  if (remaining <= 0) return 'Your free cookie is ready!';
-  if (remaining === 1) return 'Only 1 more cookie to go!';
-  return `Only ${remaining} more cookies to go!`;
+  if (remaining <= 0) return 'Dein Gratis-Cookie wartet auf dich!';
+  if (remaining === 1) return 'Nur noch 1 Cookie bis zur Belohnung!';
+  return `Nur noch ${remaining} Cookies bis zur Belohnung!`;
 }
 
 export default function App() {

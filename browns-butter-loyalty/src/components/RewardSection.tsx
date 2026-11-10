@@ -16,12 +16,12 @@ export function RewardSection({ card }: { card: LoyaltyCard }) {
     >
       <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-butter/40 blur-3xl" aria-hidden />
 
-      <p className="relative text-[11px] font-semibold uppercase tracking-[0.3em] text-cocoa-500">Your Reward</p>
+      <p className="relative text-[11px] font-semibold uppercase tracking-[0.3em] text-cocoa-500">Deine Belohnung</p>
       <h2
         id="reward-heading"
         className="relative mt-3 font-display text-[28px] font-semibold leading-tight tracking-[-0.015em] text-cocoa-900"
       >
-        Something sweet is waiting.
+        Etwas Süßes wartet auf dich.
       </h2>
 
       <div className="relative mx-auto mt-6 h-44 w-44 sm:h-52 sm:w-52">
@@ -75,8 +75,8 @@ export function RewardSection({ card }: { card: LoyaltyCard }) {
       >
         {unlocked ? <Sparkles className="h-4 w-4 text-butter" aria-hidden /> : <Lock className="h-3.5 w-3.5" aria-hidden />}
         {unlocked
-          ? 'Congratulations! Your reward is unlocked.'
-          : `Collect ${remaining} more ${remaining === 1 ? 'stamp' : 'stamps'} to unlock your reward.`}
+          ? 'Glückwunsch! Deine Belohnung ist freigeschaltet.'
+          : `Sammle noch ${remaining} Stempel, um deine Belohnung freizuschalten.`}
       </div>
     </section>
   );

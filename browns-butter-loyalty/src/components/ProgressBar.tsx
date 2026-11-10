@@ -23,7 +23,7 @@ export function ProgressBar({ value, max, tone = 'light' }: ProgressBarProps) {
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      aria-valuetext={`${value} of ${max} stamps, ${pct} percent`}
+      aria-valuetext={`${value} von ${max} Stempeln, ${pct} Prozent`}
       className={`relative h-[7px] w-full overflow-hidden rounded-full ring-1 ring-inset ${track}`}
     >
       <div

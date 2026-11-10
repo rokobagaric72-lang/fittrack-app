@@ -1,80 +1,80 @@
-# Browns & Butter – Digital Loyalty Card
+# Browns & Butter – Digitale Stempelkarte
 
-A digital stamp card for Browns & Butter in an Apple Wallet style, built mobile-first for iPhone Safari.
+Eine digitale Stempelkarte für Browns & Butter im Apple-Wallet-Stil, mobile-first für iPhone Safari gebaut. Die Oberfläche ist komplett auf Deutsch, und jeder gesammelte Stempel ist ein kleiner Cookie.
 
-**Stack:** React 18 · TypeScript · Tailwind CSS · Lucide Icons · Vite, plus a small Node backend with no dependencies.
+**Stack:** React 18 · TypeScript · Tailwind CSS · Lucide Icons · Vite, dazu ein kleines Node-Backend ohne Abhängigkeiten.
 
 | iPhone | Desktop |
 | --- | --- |
 | ![iPhone](docs/iphone.png) | ![Desktop](docs/desktop.png) |
 
-## Start
+## Starten
 
 ```bash
 cd browns-butter-loyalty
 npm install
 
-# Terminal 1 – Backend (stamps are only added here)
-STAFF_API_KEY=<long-random-key> npm run server     # http://localhost:8787
+# Terminal 1 – Backend (nur hier werden Stempel vergeben)
+STAFF_API_KEY=<langer-zufallsschlüssel> npm run server   # http://localhost:8787
 
 # Terminal 2 – Frontend
-npm run dev                                          # http://localhost:5173 (proxies /api → 8787)
+npm run dev                                              # http://localhost:5173 (leitet /api an Port 8787 weiter)
 ```
 
-If no backend is reachable, the app shows a **preview mode** with 1/10 stamps. It is read-only, and a note in the footer says so.
+Ist kein Backend erreichbar, zeigt die App einen **Vorschaumodus** mit 1/10 Stempeln. Er ist nur lesbar, und ein Hinweis im Footer weist darauf hin.
 
-## Components
+## Komponenten
 
-`src/components/`: `Header`, `LoyaltyCard`, `StampGrid` (+ `Stamp`), `ProgressBar`, `RewardSection`, `WalletButton`, `HowItWorks`, `Footer`, `BrandLogo`, `CookieArt`.
+`src/components/`: `Header`, `LoyaltyCard`, `StampGrid` (+ `Stamp`, `CookieStamp`), `ProgressBar`, `RewardSection`, `WalletButton`, `HowItWorks`, `Footer`, `BrandLogo`, `CookieArt`.
 
-- Defaults: `src/config/loyalty.ts` (`TOTAL_STAMPS = 10`, `INITIAL_STAMPS = 1`)
-- Data access (read-only): `src/services/loyaltyService.ts`
-- Live updates: the card refreshes every 15 s and whenever the page comes back into view. New stamps "pop" in.
+- Standardwerte: `src/config/loyalty.ts` (`TOTAL_STAMPS = 10`, `INITIAL_STAMPS = 1`)
+- Datenzugriff (nur lesend): `src/services/loyaltyService.ts`
+- Live-Aktualisierung: Die Karte lädt alle 15 s neu und jedes Mal, wenn die Seite wieder sichtbar wird. Neue Cookie-Stempel springen animiert auf die Karte.
 
-## Security model
+## Sicherheitsmodell
 
-- When a card is issued, the customer gets an opaque **read token**, stored on the server only as a SHA-256 hash. It can read the card and nothing else.
-- The frontend has **no** way to add stamps.
-- Stamps are added only through the staff API with an `X-Staff-Key` header (timing-safe comparison). If `STAFF_API_KEY` is not set, the staff API is disabled.
-- The welcome stamp (1/10) is set on the server when the card is issued.
+- Bei der Ausgabe einer Karte erhält der Kunde einen undurchsichtigen **Lese-Token**. Auf dem Server liegt nur dessen SHA-256-Hash. Der Token erlaubt nur das Lesen der eigenen Karte.
+- Das Frontend kann **keine** Stempel hinzufügen.
+- Stempel gibt es nur über die Mitarbeiter-API mit dem Header `X-Staff-Key` (zeitkonstanter Vergleich). Ist `STAFF_API_KEY` nicht gesetzt, ist die Mitarbeiter-API abgeschaltet.
+- Den Willkommensstempel (1/10) setzt der Server bei der Ausgabe der Karte.
 
-| Method | Path | Access |
+| Methode | Pfad | Zugriff |
 | --- | --- | --- |
-| POST | `/api/loyalty/cards` | public (rate-limited) – issues a card, returns `{cardId, token}` |
+| POST | `/api/loyalty/cards` | öffentlich (begrenzt) – gibt eine Karte aus, liefert `{cardId, token}` |
 | GET | `/api/loyalty/card` | `Authorization: Bearer <token>` |
-| GET | `/api/staff/cards/:cardId` | staff |
-| POST | `/api/staff/cards/:cardId/stamps` | staff – +1 stamp (409 when the card is full) |
-| POST | `/api/staff/cards/:cardId/redeem` | staff – redeems the reward, stamps go back to 0 |
+| GET | `/api/staff/cards/:cardId` | Mitarbeiter |
+| POST | `/api/staff/cards/:cardId/stamps` | Mitarbeiter – +1 Stempel (409, wenn die Karte voll ist) |
+| POST | `/api/staff/cards/:cardId/redeem` | Mitarbeiter – Belohnung einlösen, Stempel zurück auf 0 |
 
-Example (staff):
+Beispiel (Mitarbeiter):
 ```bash
 curl -X POST -H "X-Staff-Key: $STAFF_API_KEY" http://localhost:8787/api/staff/cards/12345678/stamps
 ```
 
-For production: put it behind HTTPS, replace the JSON file storage (`server/data/cards.json`) with a database, and build a staff app or POS integration with its own login.
+Für den echten Betrieb: hinter HTTPS stellen, die JSON-Datei (`server/data/cards.json`) durch eine Datenbank ersetzen und eine Mitarbeiter-App oder Kassen-Anbindung mit eigenem Login bauen.
 
-## Configuring the reward
+## Belohnung einstellen
 
-`server/config.json`: `totalStamps`, `initialStamps`, `reward.title`, `reward.description`, `reward.imageUrl` (a product photo; without one, the built-in cookie illustration is used).
+`server/config.json`: `totalStamps`, `initialStamps`, `reward.title`, `reward.description`, `reward.imageUrl` (ein Produktfoto; ohne Foto wird die eingebaute Cookie-Grafik genutzt).
 
-## Apple Wallet (prepared)
+## Apple Wallet (vorbereitet)
 
-The "Add to Apple Wallet" button is **only active** when the backend returns `walletPass.available: true` with a URL. That happens only when the following are set:
-`WALLET_PASS_ENABLED=true`, `WALLET_PASS_TYPE_ID`, `WALLET_TEAM_ID`, `WALLET_CERT_PATH` (an existing file).
+Der Button „Zu Apple Wallet hinzufügen“ ist **nur aktiv**, wenn das Backend `walletPass.available: true` mit einer URL liefert. Das passiert nur, wenn diese Werte gesetzt sind:
+`WALLET_PASS_ENABLED=true`, `WALLET_PASS_TYPE_ID`, `WALLET_TEAM_ID`, `WALLET_CERT_PATH` (eine vorhandene Datei).
 
-The pass itself still has to be built: a signed `.pkpass` (Pass Type ID certificate from the Apple Developer account, WWDR certificate, for example with `passkit-generator`) in the `/api/wallet/pass` route, served with `Content-Type: application/vnd.apple.pkpass`. Until then the route returns `501` and the button stays disabled. There is no simulated wallet behaviour.
+Der Pass selbst muss noch gebaut werden: ein signiertes `.pkpass` (Pass-Type-ID-Zertifikat aus dem Apple-Developer-Konto, WWDR-Zertifikat, zum Beispiel mit `passkit-generator`) in der Route `/api/wallet/pass`, ausgeliefert mit `Content-Type: application/vnd.apple.pkpass`. Bis dahin antwortet die Route mit `501`, und der Button bleibt deaktiviert. Es gibt keine vorgetäuschte Wallet-Funktion.
 
 ## Branding
 
-The `BROWNS & BUTTER` wordmark (`BrandLogo.tsx`) and the cookie illustration were built in code. Replace them with the official logo and product photos: every use of the logo goes through `BrandLogo`.
+Der Schriftzug `BROWNS & BUTTER` (`BrandLogo.tsx`) und die Cookie-Grafiken (`CookieArt.tsx`, `CookieStamp.tsx`) sind im Code gebaut. Ersetze sie durch das offizielle Logo und echte Produktfotos: Jede Verwendung des Logos läuft über `BrandLogo`.
 
-## Promo video (Apple Wallet concept)
+## Promo-Video (Apple-Wallet-Konzept)
 
-`promo/browns-butter-wallet.mp4`: 1080×1920, 30 fps, 26.5 s, portrait format (Reels/Stories/TikTok).
-Sequence: intro → rewards page → "Add to Apple Wallet" → add sheet → pass lands in the Wallet → scan at checkout → push notification with a new stamp → 10/10 reward unlocked → outro.
+`promo/browns-butter-wallet.mp4`: 1080×1920, 30 fps, 26,5 s, Hochformat (Reels/Stories/TikTok), komplett auf Deutsch. Ein Standbild daraus liegt als `promo/poster.png` bei.
+Ablauf: Intro → Prämienseite → „Zu Apple Wallet hinzufügen“ → Fenster zum Hinzufügen → Pass landet im Wallet → Scan an der Kasse → Mitteilung über einen neuen Stempel → 10/10, Belohnung freigeschaltet → Outro.
 
-- View it live in the browser: open `promo/wallet-promo.html` (plays in a loop)
-- Render it again: `node promo/render-video.cjs` (needs Playwright + ffmpeg; frame-accurate, no screen recording)
-- Stills: `node promo/render-video.cjs --stills 5,10,16 <folder>`
+- Live im Browser ansehen: `promo/wallet-promo.html` öffnen (läuft als Schleife)
+- Neu rendern: `node promo/render-video.cjs` (braucht Playwright und ffmpeg; bildgenau, keine Bildschirmaufnahme)
+- Standbilder: `node promo/render-video.cjs --stills 5,10,16 <ordner>`
 
-This is a concept visualization. The QR code is decorative and the other Wallet cards are neutral placeholders.
+Das Video ist eine Konzept-Visualisierung. Der QR-Code ist nur Dekoration, und die anderen Karten im Wallet sind neutrale Platzhalter.

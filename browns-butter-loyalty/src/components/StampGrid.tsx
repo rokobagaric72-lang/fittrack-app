@@ -23,7 +23,7 @@ export function StampGrid({ stamps, total }: StampGridProps) {
     <ol
       className="grid gap-x-3 gap-y-3 sm:gap-x-4 sm:gap-y-4"
       style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-      aria-label={`${stamps} of ${total} stamps collected`}
+      aria-label={`${stamps} von ${total} Stempeln gesammelt`}
     >
       {Array.from({ length: total }, (_, i) => {
         const filled = i < stamps;

@@ -11,7 +11,7 @@ export function WalletButton({ pass }: { pass: WalletPassInfo }) {
   const content = (
     <>
       <Wallet className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
-      <span>Add to Apple Wallet</span>
+      <span>Zu Apple Wallet hinzufügen</span>
     </>
   );
 
@@ -40,7 +40,7 @@ export function WalletButton({ pass }: { pass: WalletPassInfo }) {
       )}
       {!enabled && (
         <p id="wallet-hint" className="text-[12px] text-cocoa-600/60">
-          Apple Wallet is coming soon.
+          Apple Wallet folgt in Kürze.
         </p>
       )}
     </div>

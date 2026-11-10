@@ -5,9 +5,9 @@ import { StampGrid } from './StampGrid';
 import type { LoyaltyCard as Card } from '../types/loyalty';
 
 function formatCardNumber(id: string) {
-  if (id === 'PREVIEW') return 'Preview card';
+  if (id === 'PREVIEW') return 'Vorschaukarte';
   const digits = id.replace(/\D/g, '').padEnd(8, '0').slice(0, 8);
-  return `No. ${digits.slice(0, 4)} ${digits.slice(4)}`;
+  return `Nr. ${digits.slice(0, 4)} ${digits.slice(4)}`;
 }
 
 export function LoyaltyCard({ card }: { card: Card }) {
@@ -57,11 +57,11 @@ export function LoyaltyCard({ card }: { card: Card }) {
             <div>
               <BrandLogo tone="light" size="sm" />
               <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.24em] text-cream-100/55">
-                Cookie Rewards
+                Cookie-Prämien
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-cream-100/55">Stamps</p>
+              <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-cream-100/55">Stempel</p>
               <p className="mt-1 font-display text-[26px] font-semibold leading-none tabular-nums">
                 {stamps}
                 <span className="text-[17px] font-medium text-cream-100/50">/{totalStamps}</span>
@@ -77,7 +77,7 @@ export function LoyaltyCard({ card }: { card: Card }) {
           {/* Progress */}
           <div className="mt-6 sm:mt-7">
             <div className="mb-2.5 flex items-baseline justify-between text-[11px] font-medium tracking-wide text-cream-100/70">
-              <span>{complete ? 'Reward unlocked' : 'Progress'}</span>
+              <span>{complete ? 'Belohnung freigeschaltet' : 'Fortschritt'}</span>
               <span className="tabular-nums text-cream-50/90">
                 {Math.round((Math.min(stamps, totalStamps) / totalStamps) * 100)}%
               </span>
@@ -87,7 +87,7 @@ export function LoyaltyCard({ card }: { card: Card }) {
 
           {/* Footer row */}
           <div className="mt-5 flex items-center justify-between border-t border-cream-50/10 pt-4 text-[10px] font-medium uppercase tracking-[0.2em] text-cream-100/50">
-            <span>Member</span>
+            <span>Mitglied</span>
             <span className="tabular-nums tracking-[0.16em]">{formatCardNumber(card.cardId)}</span>
           </div>
         </div>
@@ -98,7 +98,7 @@ export function LoyaltyCard({ card }: { card: Card }) {
 
 export function LoyaltyCardSkeleton() {
   return (
-    <div className="card-stage" aria-busy="true" aria-label="Loading your card">
+    <div className="card-stage" aria-busy="true" aria-label="Deine Karte wird geladen">
       <div className="wallet-card relative overflow-hidden rounded-[26px] shadow-card">
         <div className="card-base absolute inset-0" />
         <div className="relative aspect-[1/1.02] w-full sm:aspect-[1.25/1]">

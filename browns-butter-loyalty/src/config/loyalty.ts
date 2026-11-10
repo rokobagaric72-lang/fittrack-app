@@ -13,8 +13,8 @@ export const PREVIEW_CARD: LoyaltyCard = {
   totalStamps: TOTAL_STAMPS,
   reward: {
     id: 'free-cookie',
-    title: 'Your next treat is on us!',
-    description: 'One signature cookie of your choice — freshly baked, warm and gooey.',
+    title: 'Dein nächster Cookie geht auf uns!',
+    description: 'Ein Signature-Cookie deiner Wahl – frisch gebacken, warm und schokoladig.',
   },
   walletPass: { available: false },
   updatedAt: new Date(0).toISOString(),

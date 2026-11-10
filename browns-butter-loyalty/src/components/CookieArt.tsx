@@ -39,7 +39,7 @@ export function CookieArt({ className = '' }: { className?: string }) {
   ];
 
   return (
-    <svg viewBox="0 0 200 210" className={className} role="img" aria-label="Brown butter chocolate chunk cookie">
+    <svg viewBox="0 0 200 210" className={className} role="img" aria-label="Brown-Butter-Cookie mit Schokostückchen">
       <defs>
         <radialGradient id={base} cx="42%" cy="38%" r="70%">
           <stop offset="0%" stopColor="#e4b679" />

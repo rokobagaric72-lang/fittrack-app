@@ -1,14 +1,14 @@
 import { Cookie, Gift, ScanLine } from 'lucide-react';
 
 const steps = [
-  { icon: Cookie, title: 'Treat yourself', text: 'Enjoy any cookie in store.' },
-  { icon: ScanLine, title: 'Get stamped', text: 'Our team adds your stamp.' },
-  { icon: Gift, title: 'Sweet reward', text: '10 stamps, one treat on us.' },
+  { icon: Cookie, title: 'Genießen', text: 'Hol dir einen Cookie im Store.' },
+  { icon: ScanLine, title: 'Sammeln', text: 'Unser Team stempelt deine Karte.' },
+  { icon: Gift, title: 'Belohnung', text: '10 Stempel = 1 Cookie gratis.' },
 ];
 
 export function HowItWorks() {
   return (
-    <section aria-label="How it works" className="animate-fade-up" style={{ animationDelay: '620ms' }}>
+    <section aria-label="So funktioniert’s" className="animate-fade-up" style={{ animationDelay: '620ms' }}>
       <ul className="grid grid-cols-3 gap-2.5">
         {steps.map(({ icon: Icon, title, text }) => (
           <li key={title} className="glass-panel rounded-[20px] px-3 py-4 text-center">
