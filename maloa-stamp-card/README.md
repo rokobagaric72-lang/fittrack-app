@@ -69,3 +69,9 @@ npm run render:promo                      # Terminal 2 → promo/maloa-stempelka
 Das Render-Skript (`scripts/render-promo.cjs`) steuert jede Animation bildgenau an und erzeugt
 ein H.264-MP4 in 1080×1920 mit 30 fps. Benötigt Playwright (Chromium) und ffmpeg.
 Das Video hat keine Tonspur.
+
+### Wallet-Konzeptvideo
+
+`wallet.html` zeigt die Stempelkarte als Wallet-Pass auf einem iPhone (9:16, 26 s): Wallet-Übersicht →
+Pass öffnen → QR-Scan an der Kasse → Stempel + Mitteilung → bis zur Gratis-Bowl → Abschluss.
+Rendern mit `npm run render:wallet` → `promo/maloa-wallet-konzept.mp4`.
