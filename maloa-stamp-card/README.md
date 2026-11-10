@@ -54,3 +54,18 @@ Logo-Grün `#1a483e`, Gold `#b3936d`, Hellgrau-Mint `#d8e2e2` (siehe `tailwind.c
 
 Die Website nutzt Brandon Grotesque (lizenzpflichtig). Hier wird stattdessen SF Pro (Apple-Geräte)
 bzw. Inter verwendet. Mit gültiger Webfont-Lizenz kann Brandon in `tailwind.config.js` ergänzt werden.
+
+## Werbevideo
+
+`promo.html` ist eine animierte 9:16-Szene (ca. 26 s) aus den echten Komponenten der Stempelkarte:
+Logo-Intro → Headline → Karte füllt sich bis 9/10 → Reward → „So einfach geht’s“ → Abschluss.
+Das Auffüllen der Stempel ist dort reine Inszenierung.
+
+```bash
+npm run build && npm run preview          # Terminal 1
+npm run render:promo                      # Terminal 2 → promo/maloa-stempelkarte-promo.mp4
+```
+
+Das Render-Skript (`scripts/render-promo.cjs`) steuert jede Animation bildgenau an und erzeugt
+ein H.264-MP4 in 1080×1920 mit 30 fps. Benötigt Playwright (Chromium) und ffmpeg.
+Das Video hat keine Tonspur.
