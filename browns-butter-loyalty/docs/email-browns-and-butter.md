@@ -2,7 +2,9 @@
 
 Hallo liebes Browns & Butter Team,
 
-ich bin großer Fan eurer Cookies und habe mir überlegt, wie eure Stempelkarte digital aussehen könnte. Daraus ist ein fertiger Prototyp entstanden, den ich euch gern vorstellen möchte.
+kurz zu mir: Ich bin [Dein Name], 19 Jahre alt und studiere BWL in Darmstadt. Neben dem Studium beschäftige ich mich gern damit, wie Marken digital noch näher an ihre Kund:innen rücken können.
+
+Ich bin großer Fan eurer Cookies und habe mir überlegt, wie eure Stempelkarte digital aussehen könnte. Daraus ist ein fertiger Prototyp entstanden, den ich euch gern vorstellen möchte.
 
 **Die Idee**
 Eine digitale Cookie-Stempelkarte im Stil von Apple Wallet, warm, hochwertig und in eurer Farbwelt aus Schokoladenbraun und Creme. Kund:innen öffnen die Karte einfach im Browser auf dem iPhone. Eine App braucht es nicht.
