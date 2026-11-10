@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         promo: resolve(__dirname, 'promo.html'),
+        wallet: resolve(__dirname, 'wallet.html'),
       },
     },
   },

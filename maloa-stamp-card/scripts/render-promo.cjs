@@ -3,7 +3,7 @@
  *
  * Voraussetzungen: Playwright (Chromium) und ffmpeg.
  *   npm run build && npm run preview   # in einem zweiten Terminal
- *   node scripts/render-promo.cjs [url] [ausgabe.mp4]
+ *   node scripts/render-promo.cjs [url] [ausgabe.mp4] [dauer-in-sekunden]
  */
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const URL = process.argv[2] || 'http://localhost:4173/promo.html';
 const OUT = process.argv[3] || 'maloa-stempelkarte-promo.mp4';
 const FPS = 30;
-const DURATION = 26;
+const DURATION = Number(process.argv[4] || 26);
 
 (async () => {
   const browser = await chromium.launch();

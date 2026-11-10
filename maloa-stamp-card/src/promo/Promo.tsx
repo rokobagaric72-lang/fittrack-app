@@ -1,9 +1,10 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Gift, ScanLine, ShoppingBag, Stamp } from 'lucide-react';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { BrandLogo, BrandMonogram } from '../components/BrandLogo';
 import { MaloaStamp } from '../components/MaloaStamp';
 import { PokeBowlArt } from '../components/PokeBowlArt';
+import { a, anim } from './timeline';
 
 /**
  * MA’LOA Stempelkarte – Werbevideo (9:16, ca. 26 s).
@@ -13,17 +14,6 @@ import { PokeBowlArt } from '../components/PokeBowlArt';
  */
 
 export const PROMO_DURATION = 26; // Sekunden
-
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-
-/** Baut einen CSS-`animation`-Eintrag mit absoluter Startzeit (Sekunden). */
-function a(name: string, duration: number, start: number, opts: { fill?: string; ease?: string; iter?: string } = {}) {
-  return `${name} ${duration}s ${opts.ease ?? EASE} ${start}s ${opts.iter ?? '1'} ${opts.fill ?? 'both'}`;
-}
-
-function anim(...entries: string[]): CSSProperties {
-  return { animation: entries.join(', ') };
-}
 
 /** Zeitpunkte, zu denen die Stempel 2 … 9 gesetzt werden. */
 const STAMP_TIMES: Record<number, number> = { 1: 0 };
