@@ -2,10 +2,10 @@
 export function AmbientBackground() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-ink" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_-10%,#0f4a45_0%,#082c29_45%,#041816_100%)]" />
-      <div className="float-glow absolute -left-[20%] top-[-10%] h-[60vmax] w-[60vmax] rounded-full bg-[#1f8a7d]/30 blur-[110px]" />
-      <div className="absolute -right-[25%] top-[35%] h-[55vmax] w-[55vmax] rounded-full bg-[#ff8f6e]/[0.09] blur-[120px]" />
-      <div className="absolute bottom-[-25%] left-[10%] h-[50vmax] w-[50vmax] rounded-full bg-[#a8e3d4]/[0.08] blur-[120px]" />
+      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_-10%,#005654_0%,#003433_45%,#011716_100%)]" />
+      <div className="float-glow absolute -left-[20%] top-[-10%] h-[60vmax] w-[60vmax] rounded-full bg-[#0a6b67]/35 blur-[110px]" />
+      <div className="absolute -right-[25%] top-[35%] h-[55vmax] w-[55vmax] rounded-full bg-[#b3936d]/[0.10] blur-[120px]" />
+      <div className="absolute bottom-[-25%] left-[10%] h-[50vmax] w-[50vmax] rounded-full bg-[#d8e2e2]/[0.07] blur-[120px]" />
 
       {/* Monstera-Silhouette */}
       <svg

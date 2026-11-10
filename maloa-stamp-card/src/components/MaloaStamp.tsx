@@ -1,9 +1,12 @@
 import { useId } from 'react';
+import { MONOGRAM } from './brandPaths';
 
 /**
  * Digitaler Premium-Stempel: doppelter Ring, umlaufender Schriftzug,
  * Bowl mit Blatt im Zentrum und eine feine Tinten-Textur.
  */
+const MONOGRAM_SCALE = 22 / MONOGRAM.width;
+
 export function MaloaStamp({ number, animate = true }: { number: number; animate?: boolean }) {
   const uid = useId().replace(/:/g, '');
   const ringId = `ring-${uid}`;
@@ -49,11 +52,13 @@ export function MaloaStamp({ number, animate = true }: { number: number; animate
           </textPath>
         </text>
 
-        {/* Bowl */}
-        <path d="M39 48h22a11 11 0 0 1-22 0Z" strokeWidth="2.2" strokeLinejoin="round" />
-        {/* Blätter */}
-        <path d="M49.5 45.6c-3.7-2.2-4.5-7-1.9-10.7 3.9 1.8 5.2 6.8 1.9 10.7Z" fill="currentColor" stroke="none" />
-        <path d="M51 45.8c.9-3.1 3.9-4.8 7.1-4.2-.8 3.1-3.7 5-7.1 4.2Z" fill="currentColor" stroke="none" opacity="0.7" />
+        {/* Original MA’LOA Monogramm */}
+        <path
+          d={MONOGRAM.d}
+          transform={`translate(${50 - (MONOGRAM.width * MONOGRAM_SCALE) / 2} 37) scale(${MONOGRAM_SCALE})`}
+          fill="currentColor"
+          stroke="none"
+        />
 
         <text
           x="50"

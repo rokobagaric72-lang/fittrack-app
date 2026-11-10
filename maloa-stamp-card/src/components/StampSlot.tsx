@@ -40,7 +40,7 @@ export function StampSlot({ stamp, total, selected, onSelect }: StampSlotProps) 
             <MaloaStamp number={stamp.position} />
           </>
         ) : isRewardSlot ? (
-          <Gift className="h-[36%] w-[36%] text-coral/90" strokeWidth={1.6} aria-hidden="true" />
+          <Gift className="h-[36%] w-[36%] text-gold/90" strokeWidth={1.6} aria-hidden="true" />
         ) : (
           <span className="tabular text-[clamp(0.8rem,3.4vw,1rem)] font-medium text-sand/45" aria-hidden="true">
             {stamp.position}

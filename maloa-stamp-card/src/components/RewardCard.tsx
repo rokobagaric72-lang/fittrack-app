@@ -15,21 +15,21 @@ export function RewardCard({ reward, progress }: RewardCardProps) {
       style={{ ['--delay' as string]: '420ms' }}
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[1.75rem]" aria-hidden="true">
-        <div className="float-glow absolute -right-10 -top-16 h-52 w-52 rounded-full bg-coral/25 blur-3xl" />
+        <div className="float-glow absolute -right-10 -top-16 h-52 w-52 rounded-full bg-gold/25 blur-3xl" />
         <div className="absolute -bottom-24 left-6 h-44 w-44 rounded-full bg-sand/10 blur-3xl" />
         <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
       </div>
 
       <div className="relative flex items-center gap-5">
         <div className="relative shrink-0">
-          <div className="absolute inset-2 rounded-full bg-coral/30 blur-xl" aria-hidden="true" />
+          <div className="absolute inset-2 rounded-full bg-gold/30 blur-xl" aria-hidden="true" />
           <div className="relative grid h-[5.5rem] w-[5.5rem] place-items-center rounded-full bg-white/10 ring-1 ring-inset ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_14px_28px_-10px_rgba(0,0,0,0.6)] sm:h-24 sm:w-24">
             <PokeBowlArt className="h-[86%] w-[86%] drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]" />
           </div>
         </div>
 
         <div className="min-w-0">
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-coral">Dein Reward</p>
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-gold">Dein Reward</p>
           <h2 id="reward-title" className="text-balance mt-1.5 text-[1.2rem] font-semibold leading-snug tracking-tight text-sand sm:text-[1.35rem]">
             {reward.title}
           </h2>

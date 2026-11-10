@@ -28,7 +28,8 @@ src/
     RewardCard.tsx        Reward „Deine 10. Bowl geht auf uns!“
     HowItWorks.tsx        3 Schritte: bestellen → Karte zeigen → Stempel
     AmbientBackground.tsx Lagunen-Hintergrund, Lichtfelder, Monstera-Silhouette
-    BrandLogo.tsx         Wortmarke + Bildmarke
+    BrandLogo.tsx         Original-Wortmarke + Monogramm
+    brandPaths.ts         Vektorpfade der MA’LOA-Logos
 ```
 
 ## Sicherheit: Stempel nur serverseitig
@@ -45,8 +46,11 @@ Geplanter Backend-Vertrag:
 
 Umstellung auf das Backend: in `useStampCard()` `createHttpLoyaltyService()` statt `prototypeLoyaltyService` übergeben.
 
-## Hinweis zum Branding
+## Branding
 
-maloa.com war aus der Entwicklungsumgebung nicht erreichbar. Wortmarke, Bildmarke und Farbpalette
-sind daher eine markennahe Umsetzung. Für den Livegang die offiziellen Logo-Dateien (SVG) in
-`BrandLogo.tsx` / `public/favicon.svg` einsetzen und die Farben in `tailwind.config.js` abgleichen.
+Wortmarke „ma’loa“, Unterzeile und das runde „m“-Monogramm sind aus den Original-Logodateien von
+maloa.com vektorisiert (`src/components/brandPaths.ts`). Farben nach maloa.com: Petrol `#004443`,
+Logo-Grün `#1a483e`, Gold `#b3936d`, Hellgrau-Mint `#d8e2e2` (siehe `tailwind.config.js`).
+
+Die Website nutzt Brandon Grotesque (lizenzpflichtig). Hier wird stattdessen SF Pro (Apple-Geräte)
+bzw. Inter verwendet. Mit gültiger Webfont-Lizenz kann Brandon in `tailwind.config.js` ergänzt werden.

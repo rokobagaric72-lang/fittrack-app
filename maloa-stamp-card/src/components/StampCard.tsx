@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, Circle, Gift } from 'lucide-react';
 import type { StampCard as StampCardData, StampProgress } from '../types/loyalty';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo, BrandMonogram } from './BrandLogo';
 import { ProgressBar } from './ProgressBar';
 import { StampSlot } from './StampSlot';
 
@@ -24,7 +24,7 @@ function SlotDetail({ card, position }: { card: StampCardData; position: number 
     icon = <Check className="h-3.5 w-3.5 text-foam" strokeWidth={2.6} aria-hidden="true" />;
     text = `Stempel ${position} gesammelt${stamp.stampedAt ? ` · ${dateFormat.format(new Date(stamp.stampedAt))}` : ''}`;
   } else if (isReward) {
-    icon = <Gift className="h-3.5 w-3.5 text-coral" strokeWidth={2} aria-hidden="true" />;
+    icon = <Gift className="h-3.5 w-3.5 text-gold" strokeWidth={2} aria-hidden="true" />;
     text = 'Feld 10 – hier wartet deine Gratis-Bowl.';
   }
 
@@ -55,7 +55,10 @@ export function StampCard({ card, progress }: StampCardProps) {
 
       <div className="relative">
         <header className="flex items-start justify-between">
-          <BrandLogo size="sm" />
+          <div className="flex items-center gap-3">
+            <BrandMonogram className="h-9 w-9 drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)]" />
+            <BrandLogo width={4.6} showSubline={false} />
+          </div>
           <div className="text-right">
             <p id="stampcard-title" className="text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-sand/60">
               Stempelkarte

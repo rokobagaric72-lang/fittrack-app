@@ -4,12 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        // MA'LOA – reduzierte Palette: tiefe Lagune, Meeresschaum, Sand, ein warmer Akzent.
-        ink: '#041816',
-        lagoon: { 950: '#05201e', 900: '#082c29', 800: '#0c3d39', 700: '#12554f', 500: '#1f8a7d' },
-        foam: '#a8e3d4',
-        sand: '#f5ecdd',
-        coral: '#ff8f6e',
+        // MA'LOA – Markenfarben von maloa.com: Petrol #004443, Logo-Grün #1a483e, Gold #b3936d, Hellgrau-Mint #d8e2e2.
+        ink: '#011716',
+        lagoon: { 950: '#012221', 900: '#023130', 800: '#004443', 700: '#1a483e', 500: '#2e7a6e' },
+        foam: '#cfe4df',
+        sand: '#f4f0e8',
+        gold: '#c9a87e',
       },
       fontFamily: {
         sans: [
