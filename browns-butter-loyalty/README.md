@@ -67,3 +67,14 @@ The pass itself still has to be built: a signed `.pkpass` (Pass Type ID certific
 ## Branding
 
 The `BROWNS & BUTTER` wordmark (`BrandLogo.tsx`) and the cookie illustration were built in code. Replace them with the official logo and product photos: every use of the logo goes through `BrandLogo`.
+
+## Promo video (Apple Wallet concept)
+
+`promo/browns-butter-wallet.mp4`: 1080×1920, 30 fps, 26.5 s, portrait format (Reels/Stories/TikTok).
+Sequence: intro → rewards page → "Add to Apple Wallet" → add sheet → pass lands in the Wallet → scan at checkout → push notification with a new stamp → 10/10 reward unlocked → outro.
+
+- View it live in the browser: open `promo/wallet-promo.html` (plays in a loop)
+- Render it again: `node promo/render-video.cjs` (needs Playwright + ffmpeg; frame-accurate, no screen recording)
+- Stills: `node promo/render-video.cjs --stills 5,10,16 <folder>`
+
+This is a concept visualization. The QR code is decorative and the other Wallet cards are neutral placeholders.
