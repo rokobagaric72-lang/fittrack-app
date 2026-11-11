@@ -24,8 +24,8 @@ export default {
         butter: '#e9c27a',
       },
       fontFamily: {
-        display: ['"Fraunces"', 'ui-serif', 'Georgia', 'serif'],
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'system-ui', 'sans-serif'],
+        display: ['"Fraunces Variable"', '"Fraunces"', 'ui-serif', 'Georgia', 'serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'system-ui', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
       boxShadow: {
         card: '0 1px 0 rgba(255,255,255,0.35) inset, 0 30px 60px -20px rgba(43,26,16,0.55), 0 12px 24px -12px rgba(43,26,16,0.35)',

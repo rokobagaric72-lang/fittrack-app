@@ -14,14 +14,21 @@ Eine digitale Stempelkarte für Browns & Butter im Apple-Wallet-Stil, mobile-fir
 cd browns-butter-loyalty
 npm install
 
-# Terminal 1 – Backend (nur hier werden Stempel vergeben)
-STAFF_API_KEY=<langer-zufallsschlüssel> npm run server   # http://localhost:8787
+# Entwicklung (zwei Terminals)
+STAFF_API_KEY=<mind. 16 zufällige Zeichen> npm run server   # Backend, http://localhost:8787
+npm run dev                                                 # Frontend, http://localhost:5173 (leitet /api weiter)
 
-# Terminal 2 – Frontend
-npm run dev                                              # http://localhost:5173 (leitet /api an Port 8787 weiter)
+# Betrieb (ein Prozess liefert App und API aus)
+npm run build
+STAFF_API_KEY=<mind. 16 zufällige Zeichen> npm start        # http://localhost:8787
+
+# Tests des Backends
+npm test
 ```
 
-Ist kein Backend erreichbar, zeigt die App einen **Vorschaumodus** mit 1/10 Stempeln. Er ist nur lesbar, und ein Hinweis im Footer weist darauf hin.
+- Ist kein Backend erreichbar, zeigt die App einen **Vorschaumodus** mit 1/10 Stempeln und einem Hinweis im Footer.
+- Fällt die Verbindung später aus, bleibt der **zuletzt bekannte Stand** der Karte sichtbar (Hinweis „Offline“), statt auf 1/10 zurückzufallen.
+- Schriften liegen im Projekt und werden nicht von Google geladen; die App ruft keine fremden Server auf.
 
 ## Komponenten
 
@@ -37,6 +44,9 @@ Ist kein Backend erreichbar, zeigt die App einen **Vorschaumodus** mit 1/10 Stem
 - Das Frontend kann **keine** Stempel hinzufügen.
 - Stempel gibt es nur über die Mitarbeiter-API mit dem Header `X-Staff-Key` (zeitkonstanter Vergleich). Ist `STAFF_API_KEY` nicht gesetzt, ist die Mitarbeiter-API abgeschaltet.
 - Den Willkommensstempel (1/10) setzt der Server bei der Ausgabe der Karte.
+- Nach 10 falschen Mitarbeiter-Schlüsseln von einer Adresse sperrt der Server diese für 15 Minuten.
+- Ist die Datendatei beschädigt, startet der Server nicht, statt sie mit einer leeren Datei zu überschreiben.
+- Hinter einem Reverse-Proxy `TRUST_PROXY=true` setzen, damit die Begrenzungen die echte Besucher-Adresse nutzen.
 
 | Methode | Pfad | Zugriff |
 | --- | --- | --- |
@@ -62,7 +72,7 @@ Für den echten Betrieb: hinter HTTPS stellen, die JSON-Datei (`server/data/card
 Der Button „Zu Apple Wallet hinzufügen“ ist **nur aktiv**, wenn das Backend `walletPass.available: true` mit einer URL liefert. Das passiert nur, wenn diese Werte gesetzt sind:
 `WALLET_PASS_ENABLED=true`, `WALLET_PASS_TYPE_ID`, `WALLET_TEAM_ID`, `WALLET_CERT_PATH` (eine vorhandene Datei).
 
-Der Pass selbst muss noch gebaut werden: ein signiertes `.pkpass` (Pass-Type-ID-Zertifikat aus dem Apple-Developer-Konto, WWDR-Zertifikat, zum Beispiel mit `passkit-generator`) in der Route `/api/wallet/pass`, ausgeliefert mit `Content-Type: application/vnd.apple.pkpass`. Bis dahin antwortet die Route mit `501`, und der Button bleibt deaktiviert. Es gibt keine vorgetäuschte Wallet-Funktion.
+Der Pass selbst muss noch gebaut werden: ein signiertes `.pkpass` (Pass-Type-ID-Zertifikat aus dem Apple-Developer-Konto, WWDR-Zertifikat, zum Beispiel mit `passkit-generator`) in der Route `/api/wallet/pass`, ausgeliefert mit `Content-Type: application/vnd.apple.pkpass`. Bis dahin antwortet die Route mit `501`, und der Button bleibt deaktiviert. Es gibt keine vorgetäuschte Wallet-Funktion. Für den Live-Betrieb verlangt Apple außerdem das offizielle „Add to Apple Wallet“-Badge statt eines selbst gestalteten Buttons.
 
 ## Branding
 

@@ -12,6 +12,7 @@ import type { CardSource, LoyaltyCard } from '../types/loyalty';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api';
 const TOKEN_KEY = 'bb.loyalty.token';
+const CACHE_KEY = 'bb.loyalty.card';
 const TIMEOUT_MS = 4000;
 
 function readToken(): string | null {
@@ -45,6 +46,24 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     return (await res.json()) as T;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+function readCachedCard(): LoyaltyCard | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    return isLoyaltyCard(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedCard(card: LoyaltyCard) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(card));
+  } catch {
+    /* ignore */
   }
 }
 
@@ -93,8 +112,13 @@ export async function fetchCard(): Promise<{ card: LoyaltyCard; source: CardSour
     }
     if (!isLoyaltyCard(data)) throw new Error('Invalid card payload');
     const card = { ...data, stamps: Math.max(0, Math.min(data.stamps, data.totalStamps)) };
+    writeCachedCard(card);
     return { card, source: 'server' };
   } catch {
+    // Offline or server unreachable: never fall back to a fresh-looking card if the
+    // customer already has one — show the last known state instead.
+    const cached = readCachedCard();
+    if (cached) return { card: cached, source: 'cached' };
     return { card: PREVIEW_CARD, source: 'preview' };
   }
 }

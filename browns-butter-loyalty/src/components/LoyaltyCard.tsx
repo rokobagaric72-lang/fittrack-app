@@ -62,9 +62,9 @@ export function LoyaltyCard({ card }: { card: Card }) {
             </div>
             <div className="text-right">
               <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-cream-100/55">Stempel</p>
-              <p className="mt-1 font-display text-[26px] font-semibold leading-none tabular-nums">
+              <p className="mt-1.5 text-[25px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
                 {stamps}
-                <span className="text-[17px] font-medium text-cream-100/50">/{totalStamps}</span>
+                <span className="text-[16px] font-medium text-cream-100/50"> / {totalStamps}</span>
               </p>
             </div>
           </div>
@@ -101,7 +101,7 @@ export function LoyaltyCardSkeleton() {
     <div className="card-stage" aria-busy="true" aria-label="Deine Karte wird geladen">
       <div className="wallet-card relative overflow-hidden rounded-[26px] shadow-card">
         <div className="card-base absolute inset-0" />
-        <div className="relative aspect-[1/1.02] w-full sm:aspect-[1.25/1]">
+        <div className="relative aspect-[1/0.945] w-full sm:aspect-[1.15/1]">
           <div className="skeleton-shimmer absolute inset-0" />
         </div>
       </div>

@@ -1,9 +1,9 @@
 export interface Reward {
   /** Stable identifier of the reward, configured in the backend. */
   id: string;
-  /** Short, catchy title — e.g. "Your next treat is on us!" */
+  /** Short, catchy title — e.g. "Dein nächster Cookie geht auf uns!" */
   title: string;
-  /** What the customer actually receives — e.g. "One signature cookie of your choice". */
+  /** What the customer actually receives — e.g. "Ein Signature-Cookie deiner Wahl". */
   description: string;
   /** Optional product photo. Falls back to the built-in cookie illustration. */
   imageUrl?: string;
@@ -26,4 +26,4 @@ export interface LoyaltyCard {
 }
 
 /** Where the currently displayed card data comes from. */
-export type CardSource = 'server' | 'preview';
+export type CardSource = 'server' | 'cached' | 'preview';

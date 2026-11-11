@@ -15,28 +15,19 @@ export function BrandLogo({ tone = 'dark', size = 'md', className = '' }: BrandL
   return (
     <span
       className={`inline-flex items-baseline font-display font-semibold uppercase leading-none ${color} ${scale} ${className}`}
+      role="img"
       aria-label="Browns & Butter"
     >
       <span aria-hidden>Browns</span>
       <span
         aria-hidden
-        className="mx-[0.35em] font-display text-[1.35em] font-medium italic normal-case tracking-normal text-butter"
-        style={{ color: tone === 'dark' ? '#a26a37' : '#e9c27a' }}
+        className={`mx-[0.35em] font-display text-[1.35em] font-medium italic normal-case tracking-normal ${tone === 'dark' ? 'text-[#a26a37]' : 'text-butter'}`}
       >
         &amp;
       </span>
       <span aria-hidden className="-mr-[0.32em]">
         Butter
       </span>
-    </span>
-  );
-}
-
-/** Round B&B monogram used for stamps and badges. */
-export function Monogram({ className = '' }: { className?: string }) {
-  return (
-    <span className={`font-display font-semibold leading-none ${className}`} aria-hidden>
-      B<span className="italic font-medium">&amp;</span>B
     </span>
   );
 }

@@ -4,6 +4,7 @@ import { HowItWorks } from './components/HowItWorks';
 import { LoyaltyCard, LoyaltyCardSkeleton } from './components/LoyaltyCard';
 import { RewardSection } from './components/RewardSection';
 import { WalletButton } from './components/WalletButton';
+import { TOTAL_STAMPS } from './config/loyalty';
 import { useLoyaltyCard } from './useLoyaltyCard';
 
 function remainingMessage(remaining: number) {
@@ -44,8 +45,8 @@ export default function App() {
         </div>
 
         {card && <RewardSection card={card} />}
-        <HowItWorks />
-        <Footer previewMode={!!card && source === 'preview'} />
+        <HowItWorks totalStamps={card?.totalStamps ?? TOTAL_STAMPS} />
+        <Footer source={card ? source : null} />
       </main>
     </div>
   );

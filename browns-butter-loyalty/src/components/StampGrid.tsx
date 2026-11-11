@@ -7,34 +7,32 @@ interface StampGridProps {
 }
 
 export function StampGrid({ stamps, total }: StampGridProps) {
-  // Track what was already shown, so only new stamps animate in.
-  const seen = useRef(0);
-  const firstRender = useRef(true);
-  const previous = seen.current;
+  // Remember how many stamps were already on screen, so only new ones animate in.
+  const shown = useRef<number | null>(null);
+  const isFirstPaint = shown.current === null;
+  const previous = shown.current ?? 0;
 
   useEffect(() => {
-    seen.current = stamps;
-    firstRender.current = false;
+    shown.current = stamps;
   }, [stamps]);
 
   const cols = total <= 10 ? 5 : 6;
 
   return (
     <ol
-      className="grid gap-x-3 gap-y-3 sm:gap-x-4 sm:gap-y-4"
+      className="grid gap-3 sm:gap-4"
       style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       aria-label={`${stamps} von ${total} Stempeln gesammelt`}
     >
       {Array.from({ length: total }, (_, i) => {
         const filled = i < stamps;
-        const isNew = filled && i >= previous;
-        const delay = firstRender.current ? 650 + i * 90 : (i - previous) * 140;
+        const delay = isFirstPaint ? 650 + i * 90 : Math.max(0, i - previous) * 140;
         return (
           <Stamp
             key={i}
             index={i}
             filled={filled}
-            animate={isNew}
+            animate={filled && i >= previous}
             delayMs={delay}
             isReward={i === total - 1}
           />
