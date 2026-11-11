@@ -3,4 +3,9 @@ dist
 server/data
 *.tmp
 .env*
+!.env.example
 *.tsbuildinfo
+e2e/out
+*.key
+*.pem
+*.p12

@@ -1,24 +1,29 @@
 import type { LoyaltyCard } from '../types/loyalty';
 
 /**
- * Defaults used when no backend is reachable (e.g. static preview).
- * In production, the backend is the single source of truth for stamps and rewards.
+ * Demo card shown only in development (or with VITE_ALLOW_PREVIEW=true) when no server is reachable.
+ * Production never shows invented data — it shows the last confirmed card or an error state.
  */
-export const TOTAL_STAMPS = 10;
-export const INITIAL_STAMPS = 1;
-
 export const PREVIEW_CARD: LoyaltyCard = {
-  cardId: 'PREVIEW',
-  stamps: INITIAL_STAMPS,
-  totalStamps: TOTAL_STAMPS,
+  cardId: '00000000',
+  memberNumber: 'Vorschau',
+  stamps: 1,
+  totalStamps: 10,
+  round: 1,
+  rewardStatus: 'collecting',
   reward: {
     id: 'free-bowl',
     title: 'Deine nächste Bowl geht auf uns!',
     description: 'Eine Signature Bowl deiner Wahl – mit echtem Açaí, frisch für dich gemacht.',
   },
-  walletPass: { available: false },
+  rewardsRedeemed: 0,
+  lastStampAt: null,
+  lastEvent: null,
   updatedAt: new Date(0).toISOString(),
+  walletPass: { available: false },
 };
 
-/** How often the card refreshes while visible, so in-store stamps appear live. */
-export const REFRESH_INTERVAL_MS = 15_000;
+export const ALLOW_PREVIEW = import.meta.env.DEV || import.meta.env.VITE_ALLOW_PREVIEW === 'true';
+
+/** Polling fallback while the live connection is down. */
+export const FALLBACK_POLL_MS = 20_000;
