@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: #f5eefa;
+  }
+  body {
+    margin: 0;
+    background: #f5eefa;
+    color: #1a1024;
+    font-family: theme('fontFamily.sans');
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  .font-display {
+    font-variant-numeric: lining-nums;
+    font-synthesis: style;
+  }
+}
+
+/* ---------- Page ---------- */
+.safe-area {
+  padding-top: max(2.5rem, calc(env(safe-area-inset-top) + 1.25rem));
+  padding-bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.page-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #fdfaff 0%, rgba(253, 250, 255, 0) 70%),
+    linear-gradient(180deg, #f8f2fc 0%, #efe3f8 55%, #e3d0f1 100%);
+}
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  animation: float 14s ease-in-out infinite;
+}
+.blob-a { width: 340px; height: 340px; top: -120px; right: -110px; background: #d9a3e6; }
+.blob-b { width: 300px; height: 300px; top: 38%; left: -150px; background: #eddb8d; opacity: 0.32; animation-delay: -5s; }
+.blob-c { width: 360px; height: 360px; bottom: -160px; right: -120px; background: #9163b8; opacity: 0.28; animation-delay: -9s; }
+
+/* ---------- Glass panels ---------- */
+.glass-panel {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.62) 0%, rgba(253, 250, 255, 0.34) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 20px 40px -24px rgba(38, 18, 60, 0.35),
+    0 2px 6px -2px rgba(38, 18, 60, 0.08);
+}
+
+/* ---------- Wallet card ---------- */
+.card-stage {
+  perspective: 1200px;
+}
+.wallet-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 30%;
+  --my: 0%;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+  border: 1px solid rgba(240, 225, 255, 0.16);
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wallet-card:hover {
+    transition-duration: 0.15s;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.35) inset,
+      0 40px 70px -24px rgba(38, 18, 60, 0.6),
+      0 16px 30px -14px rgba(38, 18, 60, 0.4);
+  }
+}
+.card-base {
+  background:
+    radial-gradient(130% 90% at 0% 0%, #7a4aa3 0%, rgba(122, 74, 163, 0) 55%),
+    radial-gradient(120% 100% at 100% 100%, #120a1a 0%, rgba(18, 10, 26, 0) 60%),
+    linear-gradient(150deg, #5e3a7c 0%, #40265a 45%, #1a1024 100%);
+}
+.card-glow {
+  background:
+    radial-gradient(60% 45% at 85% 8%, rgba(217, 163, 230, 0.35) 0%, rgba(217, 163, 230, 0) 70%),
+    radial-gradient(50% 40% at 10% 95%, rgba(237, 219, 141, 0.18) 0%, rgba(237, 219, 141, 0) 70%);
+}
+.card-reflection {
+  background:
+    radial-gradient(55% 45% at var(--mx) var(--my), rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 28%, rgba(255, 255, 255, 0) 45%);
+  mix-blend-mode: screen;
+  transition: background 0.2s ease;
+}
+.card-reflection::after {
+  /* thin top edge highlight like glass */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+.card-grain {
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- Stamps ---------- */
+.stamp-slot {
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 60%, rgba(255, 255, 255, 0.04) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(243, 232, 255, 0.32);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.12),
+    0 4px 10px -4px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Progress ---------- */
+.progress-fill {
+  background: linear-gradient(90deg, #b57fd6 0%, #d9a3e6 55%, #eddb8d 100%);
+  box-shadow: 0 0 12px rgba(217, 163, 230, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Skeleton ---------- */
+.skeleton-shimmer {
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Browsers without backdrop-filter: keep things readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel { background: rgba(253, 250, 255, 0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Collected stamp (açaí bowl) ---------- */
+.stamp-bowl {
+  filter: drop-shadow(0 0 7px rgba(217, 163, 230, 0.55)) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.45));
+}
+
+/* "Mor" on dark surfaces: yellow → lilac, as in the logo */
+.logo-mor-light {
+  background: linear-gradient(90deg, #f1e59a 0%, #e6cfc4 60%, #d9a3e6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

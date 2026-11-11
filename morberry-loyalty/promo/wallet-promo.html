@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Morberry – Wallet-Promo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cocoa-950: #120a1a; --cocoa-900: #1a1024; --cocoa-800: #40265a; --cocoa-700: #5e3a7c;
+    --cocoa-600: #7a4aa3; --cocoa-500: #6c3b9b; --cream-50: #fdfaff; --cream-100: #f5eefa;
+    --butter: #d9a3e6; --amp: #6c3b9b;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    --serif: 'Playfair Display', Georgia, serif;
+    --logo: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #efe3f8; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: var(--sans); -webkit-font-smoothing: antialiased; color: var(--cocoa-900); }
+
+  #stage { position: relative; width: 540px; height: 960px; overflow: hidden; flex: none;
+    background: radial-gradient(120% 60% at 50% 0%, #f5eefa 0%, rgba(245,238,250,0) 70%), linear-gradient(180deg, #f8f2fc 0%, #efe3f8 55%, #e3d0f1 100%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); }
+  #b1 { width: 360px; height: 360px; left: 300px; top: -140px; background: #d9a3e6; opacity: .6; }
+  #b2 { width: 320px; height: 320px; left: -170px; top: 380px; background: #eddb8d; opacity: .4; }
+  #b3 { width: 380px; height: 380px; left: 260px; top: 720px; background: #9163b8; opacity: .3; }
+
+  .abs { position: absolute; }
+  .center-x { left: 0; right: 0; text-align: center; }
+
+  /* Wordmark */
+  .wm { display: inline-flex; align-items: baseline; font-family: var(--logo); font-weight: 400; letter-spacing: .01em; line-height: 1; white-space: nowrap; }
+  .wm .mor { color: #6c3b9b; }
+  .wm .berry { color: #c187c3; margin-left: .06em; }
+  .wm.light .mor { background: linear-gradient(90deg, #f1e59a 0%, #e6cfc4 60%, #d9a3e6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .wm.light .berry { color: #d9a3e6; }
+
+  /* Title / captions / outro */
+  #title { top: 300px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--cocoa-500); }
+  .h-big { font-family: var(--serif); font-weight: 700; font-size: 46px; line-height: 1.04; letter-spacing: -.02em; color: var(--cocoa-900); }
+  .h-big em { font-style: italic; color: #6c3b9b; }
+  .cap { top: 92px; }
+  .cap h3 { font-family: var(--serif); font-weight: 600; font-size: 34px; letter-spacing: -.015em; color: var(--cocoa-900); }
+  .cap p { margin-top: 8px; font-size: 15px; color: rgba(94,58,124,.8); }
+
+  /* Phone */
+  #phone { left: 105px; top: 246px; width: 330px; height: 680px; border-radius: 58px; padding: 9px;
+    background: linear-gradient(145deg, #5a5550 0%, #2a2724 30%, #1a1816 60%, #3d3935 100%);
+    box-shadow: 0 0 0 1.5px #8b847c inset, 0 50px 80px -30px rgba(38,18,60,.55), 0 20px 40px -20px rgba(38,18,60,.45); transform-origin: 50% 70%; }
+  #phone::before, #phone::after { content: ''; position: absolute; width: 4px; border-radius: 2px; background: #3a3632; }
+  #phone::before { left: -3px; top: 150px; height: 60px; box-shadow: 0 80px 0 #3a3632; }
+  #phone::after { right: -3px; top: 190px; height: 90px; }
+  #screen { position: relative; width: 312px; height: 662px; border-radius: 50px; overflow: hidden; background: #f7f5fa; }
+  .layer { position: absolute; inset: 0; }
+  #island { position: absolute; top: 11px; left: 50%; width: 96px; height: 28px; margin-left: -48px; border-radius: 20px; background: #000; z-index: 50; }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 4px 30px 0 36px; font-size: 14px; font-weight: 600; z-index: 40; color: #111; }
+  .status svg { display: block; }
+
+  /* Web app screen */
+  #web { background: radial-gradient(120% 60% at 50% 0%, #f5eefa 0%, rgba(245,238,250,0) 70%), linear-gradient(180deg,#f8f2fc 0%,#efe3f8 60%,#e3d0f1 100%); }
+  #web .inner { position: absolute; top: 62px; left: 0; right: 0; text-align: center; }
+  #web .eyebrow { font-size: 8.5px; margin-top: 22px; }
+  #web .h-big { font-size: 27px; margin-top: 7px; }
+  #web .sub { font-size: 11px; color: rgba(94,58,124,.8); margin-top: 7px; }
+  #web .remaining { font-family: var(--serif); font-weight: 600; font-size: 14px; color: var(--cocoa-800); margin-top: 14px; }
+  .wallet-btn { margin: 12px auto 0; width: 272px; height: 42px; border-radius: 12px; background: #000; color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 20px -10px rgba(0,0,0,.6); }
+  .urlbar { position: absolute; left: 14px; right: 14px; bottom: 26px; height: 40px; border-radius: 14px; background: rgba(255,255,255,.7); backdrop-filter: blur(20px); box-shadow: 0 4px 14px -6px rgba(38,18,60,.3); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #333; }
+  .home { position: absolute; bottom: 8px; left: 50%; width: 120px; height: 4.5px; margin-left: -60px; border-radius: 3px; background: rgba(0,0,0,.85); z-index: 45; }
+
+  /* Pass */
+  .pass { position: absolute; text-align: left; width: 288px; border-radius: 16px; overflow: hidden; color: var(--cream-50);
+    background: radial-gradient(130% 90% at 0% 0%, #7a4aa3 0%, rgba(94,58,124,0) 55%), radial-gradient(120% 100% at 100% 100%, #120a1a 0%, rgba(18,10,26,0) 60%), linear-gradient(150deg, #5e3a7c 0%, #40265a 45%, #1a1024 100%);
+    border: 1px solid rgba(240,225,255,.14); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 24px 40px -18px rgba(18,10,26,.65), 0 8px 16px -8px rgba(18,10,26,.4); }
+  .pass .glow { position: absolute; inset: 0; background: radial-gradient(60% 40% at 85% 6%, rgba(217,163,230,.32) 0%, rgba(217,163,230,0) 70%); pointer-events: none; }
+  .pass .refl { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.03) 28%, rgba(255,255,255,0) 45%); pointer-events: none; }
+  .pass .sheen { position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.18), rgba(255,255,255,0)); transform: skewX(-18deg); pointer-events: none; }
+  .pass .content { position: relative; padding: 14px 16px 14px; }
+  .pass .row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .lbl { font-size: 7.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(245,238,250,.55); }
+  .val { font-size: 12.5px; font-weight: 600; margin-top: 3px; color: var(--cream-50); }
+  .count { font-weight: 600; font-size: 20px; letter-spacing: -.02em; line-height: 1; margin-top: 5px; text-align: right; font-variant-numeric: tabular-nums; }
+  .count small { font-size: 13px; font-weight: 500; color: rgba(245,238,250,.5); }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-top: 14px; }
+  .st { position: relative; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.2) 0%, rgba(255,255,255,.06) 60%, rgba(255,255,255,.04) 100%);
+    border: 1px solid rgba(243,232,255,.3); box-shadow: inset 0 1px 1px rgba(255,255,255,.2), inset 0 -5px 8px rgba(0,0,0,.12), 0 3px 8px -3px rgba(0,0,0,.35);
+    display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 500; color: rgba(245,238,250,.35); }
+  .st .fill { position: absolute; inset: 2%; opacity: 0; filter: drop-shadow(0 0 6px rgba(217,163,230,.55)) drop-shadow(0 4px 5px rgba(0,0,0,.45)); }
+  .st .fill svg { display: block; width: 100%; height: 100%; }
+  .st .ring { position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgba(217,163,230,.8); opacity: 0; }
+  .bar { position: relative; height: 5px; border-radius: 3px; margin-top: 14px; background: rgba(255,250,243,.12); box-shadow: inset 0 0 0 1px rgba(255,250,243,.12); overflow: hidden; }
+  .bar .f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg,#b57fd6 0%,#d9a3e6 55%,#eddb8d 100%); box-shadow: 0 0 10px rgba(217,163,230,.65); }
+  .fields { margin-top: 14px; display: flex; justify-content: space-between; }
+  .fields > div:last-child { text-align: right; }
+  .swap { position: relative; height: 16px; }
+  .swap .val { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  .qrwrap { margin: 14px auto 0; width: 132px; padding: 8px; border-radius: 10px; background: #fff; position: relative; overflow: hidden; }
+  .qrwrap svg { display: block; width: 116px; height: 116px; }
+  .scan { position: absolute; left: 0; right: 0; height: 26px; background: linear-gradient(180deg, rgba(217,163,230,0), rgba(217,163,230,.55), rgba(217,163,230,0)); opacity: 0; }
+  .qrcap { margin-top: 7px; text-align: center; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: rgba(245,238,250,.55); }
+
+  /* Sheet */
+  #dim { background: #000; opacity: 0; }
+  #sheet { top: 64px; left: 0; right: 0; bottom: -90px; border-radius: 16px 16px 0 0; background: #f4f1f7; box-shadow: 0 -10px 30px rgba(0,0,0,.18); }
+  #sheet .hdr { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 14px; color: #0a7aff; }
+  #sheet .hdr b { font-weight: 600; }
+  #sheet .hdr span.t { color: #111; font-weight: 600; font-size: 13px; }
+  #sheet .note { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-size: 11.5px; color: #8a8580; line-height: 1.5; }
+
+  /* Wallet */
+  #wallet { background: #f7f5fa; }
+  #wtitle { top: 58px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; }
+  #wtitle h1 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: #111; }
+  .roundbtn { width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.06); display: flex; align-items: center; justify-content: center; }
+  .gcard { position: absolute; left: 12px; width: 288px; height: 182px; border-radius: 16px; padding: 14px 16px; color: #fff; box-shadow: 0 12px 24px -14px rgba(0,0,0,.5); }
+  .gcard .n { font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+  .gcard .s { font-size: 10px; opacity: .7; margin-top: 2px; }
+  #c1 { background: linear-gradient(135deg, #2c3e50, #4a6178); }
+  #c2 { background: linear-gradient(135deg, #8a9a5b, #5f6f3a); }
+  #done { top: 60px; right: 18px; font-size: 15px; font-weight: 600; color: #0a7aff; opacity: 0; }
+  #more { top: 60px; left: 18px; opacity: 0; }
+
+  /* Banner */
+  .banner { position: absolute; left: 9px; right: 9px; top: 10px; z-index: 60; border-radius: 22px; padding: 11px 13px; display: flex; gap: 10px; align-items: center;
+    background: rgba(250,248,245,.82); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 10px 30px -10px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.7); transform: translateY(-140px); }
+  .appicon { width: 36px; height: 36px; border-radius: 9px; flex: none; }
+  .banner .tx { flex: 1; min-width: 0; }
+  .banner .top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #111; }
+  .banner .top span { font-weight: 400; color: #8a8580; font-size: 11px; }
+  .banner .msg { font-size: 11.5px; color: #333; margin-top: 2px; line-height: 1.35; }
+
+  /* Tap indicator */
+  .tap { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 4px 16px rgba(0,0,0,.25); opacity: 0; z-index: 70; }
+
+  .spark { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #eddb8d; box-shadow: 0 0 8px 2px rgba(217,163,230,.8); opacity: 0; }
+
+  #outro { top: 330px; opacity: 0; }
+  #outro .tag { margin-top: 26px; font-family: var(--serif); font-weight: 600; font-size: 30px; letter-spacing: -.015em; line-height: 1.15; }
+  #outro .pill { display: inline-flex; align-items: center; gap: 7px; margin-top: 30px; padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), 0 10px 24px -14px rgba(38,18,60,.4); font-size: 13px; font-weight: 500; color: var(--cocoa-700); backdrop-filter: blur(16px); }
+  #fadeout { inset: 0; background: #f5eefa; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+
+  <!-- Intro -->
+  <div id="title" class="abs center-x">
+    <div id="t-wm"><span class="wm" style="font-size:29.8px"><span class="mor">Mor</span><span class="berry">BERRY</span></span></div>
+    <div id="t-eye" class="eyebrow" style="margin-top:44px">Jetzt neu</div>
+    <div class="h-big" style="margin-top:14px"><div id="t-l1">Deine Bowl-Karte.</div><div id="t-l2"><em>Jetzt im Wallet.</em></div></div>
+  </div>
+
+  <!-- Captions -->
+  <div class="abs center-x cap" id="cap1"><h3>Ein Tipp genügt.</h3><p>Direkt von deiner Prämienseite.</p></div>
+  <div class="abs center-x cap" id="cap2"><h3>Immer im Wallet.</h3><p>Immer dabei – ganz ohne App.</p></div>
+  <div class="abs center-x cap" id="cap3"><h3>An der Kasse scannen.</h3><p>Unser Team stempelt in Sekunden.</p></div>
+  <div class="abs center-x cap" id="cap4"><h3>Stempel kommen sofort.</h3><p>Mit jeder Bowl eine kleine Nachricht.</p></div>
+  <div class="abs center-x cap" id="cap5"><h3>Zehn Stempel. Ein Geschenk.</h3><p>Deine nächste Bowl geht auf uns.</p></div>
+
+  <!-- Phone -->
+  <div id="phone" class="abs">
+    <div id="screen">
+      <div id="island"></div>
+      <div class="status" id="status"><span>9:41</span>
+        <span style="display:flex;gap:5px;align-items:center">
+          <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.9 5.7 2.3l1.1-1.1A9.6 9.6 0 0 0 7.5.6 9.6 9.6 0 0 0 .7 3.4l1.1 1.1a8 8 0 0 1 5.7-2.3Zm0 3.2c1.3 0 2.5.5 3.4 1.3l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3Zm0 3.2c-.5 0-1 .2-1.3.5l1.3 1.3 1.3-1.3a1.9 1.9 0 0 0-1.3-.5Z" fill="currentColor"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor"/><rect x="22.5" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".45"/></svg>
+        </span>
+      </div>
+
+      <!-- Web app -->
+      <div id="web" class="layer">
+        <div class="inner">
+          <span class="wm" style="font-size:18.4px"><span class="mor">Mor</span><span class="berry">BERRY</span></span>
+          <div class="eyebrow">Hey Açaí-Fan!</div>
+          <div class="h-big">Deine Bowl-<br/><em>Prämien.</em></div>
+          <div class="sub">Stempel sammeln. Echtes Açaí genießen.</div>
+          <div id="webpass-slot" style="position:relative;height:202px;margin-top:16px"></div>
+          <div class="remaining">Nur noch 9 Bowls bis zur Gratis-Bowl!</div>
+          <div class="wallet-btn" id="wbtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            Zu Apple Wallet hinzufügen
+          </div>
+        </div>
+        <div class="urlbar"><svg width="10" height="12" viewBox="0 0 10 12"><rect x="1" y="5" width="8" height="6.5" rx="1.5" fill="#555"/><path d="M3 5V3.5a2 2 0 0 1 4 0V5" stroke="#555" stroke-width="1.3" fill="none"/></svg>morberry.de</div>
+      </div>
+
+      <div id="dim" class="layer"></div>
+      <div id="sheet" class="abs">
+        <div class="hdr"><span>Abbrechen</span><span class="t">Morberry</span><b id="addbtn">Hinzufügen</b></div>
+        <div id="sheetpass-slot" style="position:absolute;left:0;right:0;top:52px;height:420px"></div>
+        <div class="note">Füge diesen Pass zu Apple Wallet hinzu,<br/>um Stempel zu sammeln und über<br/>Belohnungen informiert zu werden.</div>
+      </div>
+
+      <!-- Wallet -->
+      <div id="wallet" class="layer">
+        <div id="wtitle" class="abs"><h1>Wallet</h1>
+          <span style="display:flex;gap:10px"><span class="roundbtn"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="roundbtn"><svg width="14" height="4" viewBox="0 0 14 4"><circle cx="2" cy="2" r="1.5" fill="#111"/><circle cx="7" cy="2" r="1.5" fill="#111"/><circle cx="12" cy="2" r="1.5" fill="#111"/></svg></span></span>
+        </div>
+        <div id="done" class="abs">Fertig</div>
+        <div id="more" class="abs roundbtn"><svg width="14" height="4" viewBox="0 0 14 4"><circle cx="2" cy="2" r="1.5" fill="#111"/><circle cx="7" cy="2" r="1.5" fill="#111"/><circle cx="12" cy="2" r="1.5" fill="#111"/></svg></div>
+        <div class="gcard" id="c1"><div class="n">Debitkarte</div><div class="s">•••• 4821</div></div>
+        <div class="gcard" id="c2"><div class="n">Stadtticket</div><div class="s">Guthaben</div></div>
+        <div id="sparks"></div>
+      </div>
+
+      <div class="banner" id="ban1">
+        <svg class="appicon" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#5e3a7c"/><circle cx="32" cy="32" r="20" fill="#f4ecf9"/><circle cx="32" cy="32" r="16.5" fill="#5f2c88"/><circle cx="24" cy="30" r="4.5" fill="#f8e7a8"/><circle cx="38" cy="27" r="3" fill="#2f2f6b"/><circle cx="39" cy="37" r="4" fill="#f2696f"/><rect x="28" y="36" width="5" height="3.4" rx="1.2" fill="#e0b877"/></svg>
+        <div class="tx"><div class="top">Morberry<span>jetzt</span></div><div class="msg">Neuer Stempel gesammelt! 2 von 10 – nur noch 8 Bowls.</div></div>
+      </div>
+      <div class="banner" id="ban2">
+        <svg class="appicon" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#5e3a7c"/><circle cx="32" cy="32" r="20" fill="#f4ecf9"/><circle cx="32" cy="32" r="16.5" fill="#5f2c88"/><circle cx="24" cy="30" r="4.5" fill="#f8e7a8"/><circle cx="38" cy="27" r="3" fill="#2f2f6b"/><circle cx="39" cy="37" r="4" fill="#f2696f"/><rect x="28" y="36" width="5" height="3.4" rx="1.2" fill="#e0b877"/></svg>
+        <div class="tx"><div class="top">Morberry<span>jetzt</span></div><div class="msg"><b>Deine Belohnung ist freigeschaltet.</b> Deine nächste Bowl geht auf uns!</div></div>
+      </div>
+
+      <div class="tap" id="tap1" style="left:156px;top:0"></div>
+      <div class="tap" id="tap2" style="left:256px;top:90px"></div>
+      <div class="tap" id="tap3" style="left:156px;top:300px"></div>
+      <div class="home"></div>
+    </div>
+  </div>
+
+  <!-- Outro -->
+  <div id="outro" class="abs center-x">
+    <span class="wm" style="font-size:33.2px"><span class="mor">Mor</span><span class="berry">BERRY</span></span>
+    <div class="tag">Stempel sammeln.<br/><em style="font-style:italic;color:#6c3b9b">Echtes Açaí genießen.</em></div>
+    <div class="pill">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+      Bald in Apple Wallet
+    </div>
+  </div>
+  <div id="fadeout" class="abs"></div>
+</div>
+
+<script>
+/* ---------- bowl stamp ---------- */
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="bw-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1e8f7"/><stop offset="1" stop-color="#cbb7dc"/></linearGradient>
+  <radialGradient id="bw-acai" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#8f52b8"/><stop offset=".5" stop-color="#5f2c88"/><stop offset="1" stop-color="#35164f"/></radialGradient>
+  <radialGradient id="bw-berry" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#5b62b5"/><stop offset="1" stop-color="#23234f"/></radialGradient>
+  <radialGradient id="bw-straw" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#ffd3cf"/><stop offset=".45" stop-color="#f2696f"/><stop offset="1" stop-color="#d2303f"/></radialGradient>
+  <radialGradient id="bw-shine" cx="32%" cy="24%" r="45%"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs></svg>`);
+const BW_B=[[27,37],[23,52],[28,67]],BW_S=[[71,35,25],[77,51,80],[70,67,140]],BW_BL=[[44,23],[56,21],[50,32]];
+const BW_G=[[42,46,20,0],[50,44,-15,1],[57,48,40,2],[45,54,-30,2],[53,55,10,0],[60,57,60,1],[41,62,35,1],[49,64,-20,2],[56,66,15,0],[46,73,50,0],[54,75,-40,1],[38,54,70,2]],BW_GC=['#c9944f','#e0b877','#a9743a'];
+const BW_C=[[36,44,30],[63,42,-40],[61,72,20],[39,76,-25],[50,82,5]];
+function cookieSVG(rot) {
+  return `<svg viewBox="0 0 100 100"><g transform="rotate(${rot} 50 50)"><circle cx="50" cy="50" r="48" fill="url(#bw-rim)"/><circle cx="50" cy="50" r="42.5" fill="#2a1140" opacity=".55"/><circle cx="50" cy="50.6" r="41" fill="url(#bw-acai)"/>`
+   + BW_G.map(([x,y,r,c])=>`<rect x="${x-3.2}" y="${y-2.2}" width="6.4" height="4.4" rx="1.6" fill="${BW_GC[c]}" transform="rotate(${r} ${x} ${y})"/>`).join('')
+   + BW_C.map(([x,y,r])=>`<rect x="${x-2.6}" y="${y-.7}" width="5.2" height="1.4" rx=".7" fill="#fffdf7" opacity=".95" transform="rotate(${r} ${x} ${y})"/>`).join('')
+   + BW_B.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#f8e7a8" stroke="#e2c56c" stroke-width=".9"/><circle cx="${x}" cy="${y}" r="3" fill="#efd688"/>`).join('')
+   + BW_S.map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -8.5C5 -8.5 7.5 -4.5 6.5 .5C5.6 5 2.6 8.5 0 8.5C-2.6 8.5 -5.6 5 -6.5 .5C-7.5 -4.5 -5 -8.5 0 -8.5Z" fill="url(#bw-straw)" stroke="#c22a3a" stroke-width=".7"/><path d="M0 -4.5C1.6 -2 1.6 2.5 0 5C-1.6 2.5 -1.6 -2 0 -4.5Z" fill="#fff1ee" opacity=".85"/></g>`).join('')
+   + BW_BL.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.2" fill="url(#bw-berry)"/><circle cx="${x-1.7}" cy="${y-1.8}" r="1" fill="#fff" opacity=".45"/>`).join('')
+   + `<circle cx="50" cy="50" r="48" fill="url(#bw-shine)"/></g></svg>`;
+}
+
+/* ---------- build passes ---------- */
+function qrSVG() {
+  const N = 25, m = [];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < N; y++) { m[y] = []; for (let x = 0; x < N; x++) m[y][x] = rnd() > 0.52; }
+  const finder = (ox, oy) => { for (let y = -1; y < 8; y++) for (let x = -1; x < 8; x++) {
+    const X = ox + x, Y = oy + y; if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+    const ring = Math.max(Math.abs(x - 3), Math.abs(y - 3));
+    m[Y][X] = ring === 3 || ring <= 1; } };
+  finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
+  for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 === 0; m[i][6] = i % 2 === 0; }
+  let r = '';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (m[y][x]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;
+  return `<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><g fill="#120a1a">${r}</g></svg>`;
+}
+function passHTML(id, opts = {}) {
+  let st = '';
+  for (let i = 0; i < 10; i++) {
+    const empty = i === 9
+      ? `<svg width="42%" height="42%" viewBox="0 0 24 24" fill="none" stroke="rgba(245,238,250,.45)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.500-5 2.5 2.500 0 0 1 0 5"/></svg>`
+      : `${i + 1}`;
+    st += `<div class="st">${empty}<div class="ring"></div><div class="fill">${cookieSVG(i * 47)}</div></div>`;
+  }
+  const qr = opts.qr === false ? '' : `<div class="qrwrap">${qrSVG()}<div class="scan"></div></div><div class="qrcap">An der Kasse vorzeigen</div>`;
+  return `<div class="pass" id="${id}">
+    <div class="glow"></div><div class="refl"></div><div class="sheen"></div>
+    <div class="content">
+      <div class="row">
+        <div><span class="wm light" style="font-size:16.6px"><span class="mor">Mor</span><span class="berry">BERRY</span></span><div class="lbl" style="margin-top:6px">Açaí and sweet promises</div></div>
+        <div><div class="lbl" style="text-align:right">Stempel</div><div class="count"><span class="n">1</span><small> / 10</small></div></div>
+      </div>
+      <div class="grid">${st}</div>
+      <div class="bar"><div class="f"></div></div>
+      <div class="fields">
+        <div><div class="lbl">Belohnung</div><div class="swap" style="width:140px"><div class="val r1">Gratis-Bowl ab 10</div><div class="val r2" style="opacity:0;color:#eddb8d">Bereit zum Einlösen</div></div></div>
+        <div><div class="lbl">Mitglied</div><div class="val">1791 7710</div></div>
+      </div>
+      ${qr}
+    </div></div>`;
+}
+document.getElementById('webpass-slot').innerHTML = passHTML('webpass', { qr: false });
+document.getElementById('sheetpass-slot').innerHTML = passHTML('sheetpass');
+document.getElementById('wallet').insertAdjacentHTML('beforeend', passHTML('pass'));
+const webpass = document.getElementById('webpass'); webpass.style.left = '12px'; webpass.style.top = '0';
+document.getElementById('webpass-slot').style.height = webpass.offsetHeight + 'px';
+const sheetpass = document.getElementById('sheetpass'); sheetpass.style.left = '12px'; sheetpass.style.top = '0'; sheetpass.style.transformOrigin = '50% 0'; sheetpass.style.transform = 'scale(.9)'; sheetpass.style.left = '12px';
+
+const sparks = document.getElementById('sparks');
+const sparkData = [];
+for (let i = 0; i < 22; i++) {
+  const a = (i / 22) * Math.PI * 2 + (i % 3) * 0.4;
+  sparkData.push({ a, d: 60 + (i * 37) % 90, delay: (i % 7) * 0.06, s: 0.6 + ((i * 13) % 10) / 12 });
+  sparks.insertAdjacentHTML('beforeend', '<div class="spark"></div>');
+}
+
+/* ---------- timeline helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const eo = p => 1 - Math.pow(1 - p, 3);
+const eo5 = p => 1 - Math.pow(1 - p, 5);
+const eio = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const spring = p => (p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.exp(-6.5 * p) * Math.cos(9.5 * p));
+const springSoft = p => (p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.exp(-7 * p) * Math.cos(6 * p));
+const inOut = (t, a, b, c, d) => eo(seg(t, a, b)) * (1 - eio(seg(t, c, d)));
+const S = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+
+const DURATION = 26.5;
+
+// stamp fill times for the Wallet pass
+const fillTimes = [-1, 15.45];
+for (let k = 3; k <= 10; k++) fillTimes.push(18.7 + (k - 3) * 0.24);
+const UNLOCK = 20.75;
+
+function renderStamps(passEl, times, t, minCount = 0) {
+  const sts = $$('.st', passEl);
+  let prog = 0, count = 0;
+  sts.forEach((st, i) => {
+    const ft = times[i];
+    const fill = st.children[st.children.length - 1];
+    const ring = $('.ring', st);
+    if (ft === undefined || t < ft) { fill.style.opacity = 0; ring.style.opacity = 0; return; }
+    count++;
+    const p = seg(t, ft, ft + 0.55);
+    prog += eo(seg(t, ft, ft + 0.7));
+    const sc = ft < 0 ? 1 : lerp(1.8, 1, spring(p));
+    const rot = ft < 0 ? 0 : lerp(-18, 0, spring(p));
+    S(fill, { opacity: ft < 0 ? 1 : clamp(p * 3), transform: `scale(${sc}) rotate(${rot}deg)` });
+    const rp = seg(t, ft + 0.18, ft + 1.1);
+    S(ring, { opacity: ft < 0 ? 0 : (rp > 0 && rp < 1 ? 0.6 * (1 - rp) : 0), transform: `scale(${lerp(0.7, 1.9, eo(rp))})` });
+  });
+  $('.count .n', passEl).textContent = Math.max(count, minCount);
+  $('.bar .f', passEl).style.width = `${(Math.max(prog, minCount) / 10) * 100}%`;
+}
+
+function sheenAt(passEl, t, start) {
+  const p = seg(t, start, start + 1.6);
+  $('.sheen', passEl).style.left = `${lerp(-60, 160, eio(p))}%`;
+}
+
+function tapAt(el, t, at, y) {
+  if (y !== undefined) el.style.top = y + 'px';
+  const o = inOut(t, at - 0.35, at - 0.15, at + 0.25, at + 0.45);
+  const sc = t < at ? lerp(1.4, 1, eo(seg(t, at - 0.35, at - 0.1))) : lerp(0.82, 1, eo(seg(t, at, at + 0.3)));
+  S(el, { opacity: o, transform: `scale(${t >= at && t < at + 0.12 ? 0.82 : sc})` });
+}
+
+function caption(id, t, a, b) {
+  const el = document.getElementById(id);
+  const pin = eo(seg(t, a, a + 0.6)), pout = eio(seg(t, b - 0.45, b));
+  S(el, { opacity: pin * (1 - pout), transform: `translateY(${lerp(16, 0, pin) - 10 * pout}px)`, filter: `blur(${(1 - pin) * 6 + pout * 6}px)` });
+}
+
+/* ---------- main render ---------- */
+function renderAt(t) {
+  // background drift
+  S($('#b1'), { transform: `translate(${Math.sin(t * 0.35) * 30}px, ${Math.cos(t * 0.3) * 20}px)` });
+  S($('#b2'), { transform: `translate(${Math.cos(t * 0.28) * 30}px, ${Math.sin(t * 0.33) * 26}px)` });
+  S($('#b3'), { transform: `translate(${Math.sin(t * 0.25) * -26}px, ${Math.cos(t * 0.31) * 22}px)` });
+
+  // ---- Intro
+  const tOut = eio(seg(t, 2.55, 3.2));
+  S($('#title'), { opacity: 1 - tOut, transform: `translateY(${-50 * tOut}px) scale(${1 - 0.04 * tOut})` });
+  const wm = eo(seg(t, 0.15, 1.1));
+  S($('#t-wm'), { opacity: wm, filter: `blur(${(1 - wm) * 8}px)`, letterSpacing: `${(1 - wm) * 0.2}em` });
+  const ey = eo(seg(t, 0.55, 1.2));
+  S($('#t-eye'), { opacity: ey, transform: `translateY(${(1 - ey) * 10}px)` });
+  [['#t-l1', 0.75], ['#t-l2', 1.05]].forEach(([s, a]) => {
+    const p = eo5(seg(t, a, a + 0.9));
+    S($(s), { opacity: p, transform: `translateY(${(1 - p) * 26}px)`, filter: `blur(${(1 - p) * 10}px)` });
+  });
+
+  // ---- Captions
+  caption('cap1', t, 3.6, 9.0);
+  caption('cap2', t, 9.2, 12.3);
+  caption('cap3', t, 12.5, 15.0);
+  caption('cap4', t, 15.15, 18.5);
+  caption('cap5', t, 18.65, 22.9);
+
+  // ---- Phone transform
+  const pin = eo5(seg(t, 2.75, 4.0));
+  const zoom = eio(seg(t, 12.6, 13.4)) * (1 - eio(seg(t, 14.6, 15.3)));
+  const pout = eio(seg(t, 22.75, 23.7));
+  S($('#phone'), {
+    transform: `translateY(${lerp(820, 0, pin) + pout * 120}px) scale(${lerp(0.94, 1, pin) * (1 + zoom * 0.09) * (1 - pout * 0.12)})`,
+    opacity: 1 - pout,
+  });
+
+  // ---- Web screen
+  const toWallet = eio(seg(t, 8.8, 9.12));
+  S($('#web'), { opacity: 1 - toWallet, transform: `scale(${1 - 0.08 * toWallet})` });
+  const webIn = eo(seg(t, 3.5, 4.2));
+  S(webpass, { opacity: webIn, transform: `translateY(${(1 - webIn) * 14}px)` });
+  renderStamps(webpass, [4.15], t, 1);
+  sheenAt(webpass, t, 4.4);
+  const wbPress = t >= 5.45 && t < 5.75 ? 1 - 0.035 * Math.sin(seg(t, 5.45, 5.75) * Math.PI) : 1;
+  $('#wbtn').style.transform = `scale(${wbPress})`;
+  // tap button: compute y relative to screen
+  tapAt($('#tap1'), t, 5.5, 62 + $('#wbtn').offsetTop + 21);
+
+  // ---- Add sheet
+  const sIn = spring(seg(t, 5.85, 6.75)), sOut = eio(seg(t, 8.45, 8.95));
+  S($('#sheet'), { transform: `translateY(${(1 - sIn) * 620 + sOut * 620}px)` });
+  S($('#dim'), { opacity: 0.38 * eo(seg(t, 5.8, 6.2)) * (1 - eio(seg(t, 8.45, 9.2))) });
+  renderStamps(sheetpass, [-1], t);
+  sheenAt(sheetpass, t, 6.6);
+  tapAt($('#tap2'), t, 8.15, 90);
+  $('#addbtn').style.opacity = t > 8.15 && t < 8.4 ? 0.45 : 1;
+
+  // ---- Wallet
+  const wIn = eo(seg(t, 9.05, 9.5));
+  S($('#wallet'), { opacity: wIn, transform: `scale(${1.04 - 0.04 * wIn})` });
+  const expand = eio(seg(t, 11.35, 12.05));
+  const drop = springSoft(seg(t, 9.55, 10.55));
+  const passEl = $('#pass');
+  const stackY = 208, topY = 106;
+  const dropY = lerp(-520, stackY, drop);
+  S(passEl, { left: '12px', top: `${lerp(dropY, topY, expand)}px` });
+  // others slide away on expand
+  // like the real Wallet: the other cards tuck away at the bottom edge
+  S($('#c1'), { top: `${lerp(104, 604, expand)}px` });
+  S($('#c2'), { top: `${lerp(156, 620, expand)}px` });
+  // slight bump of stack when pass lands
+  const bump = Math.sin(seg(t, 10.0, 10.5) * Math.PI) * 4;
+  $('#c2').style.transform = `translateY(${bump}px)`;
+  S($('#wtitle'), { opacity: 1 - eo(seg(t, 11.3, 11.55)) });
+  S($('#done'), { opacity: eo(seg(t, 11.85, 12.15)) });
+  S($('#more'), { opacity: eo(seg(t, 11.85, 12.15)) });
+  tapAt($('#tap3'), t, 11.2, stackY + 30);
+
+  renderStamps(passEl, fillTimes, t);
+  sheenAt(passEl, t, 10.3);
+  // QR scan
+  const scanP = seg(t, 13.4, 14.4);
+  S($('.scan', passEl), { opacity: scanP > 0 && scanP < 1 ? Math.sin(scanP * Math.PI) : 0, top: `${lerp(-20, 120, eio(scanP))}px` });
+  const qrPulse = Math.sin(seg(t, 14.4, 14.8) * Math.PI);
+  $('.qrwrap', passEl).style.boxShadow = `0 0 0 ${qrPulse * 4}px rgba(217,163,230,${qrPulse * 0.8})`;
+
+  // reward unlocked
+  const un = eo(seg(t, UNLOCK, UNLOCK + 0.6));
+  const glowPulse = un * (0.75 + 0.25 * Math.sin((t - UNLOCK) * 3));
+  passEl.style.boxShadow = `0 1px 0 rgba(255,255,255,.25) inset, 0 24px 40px -18px rgba(18,10,26,.65), 0 0 ${40 * glowPulse}px ${6 * glowPulse}px rgba(217,163,230,${0.55 * glowPulse})`;
+  $('.r1', passEl).style.opacity = 1 - eo(seg(t, UNLOCK, UNLOCK + 0.25));
+  $('.r2', passEl).style.opacity = eo(seg(t, UNLOCK + 0.25, UNLOCK + 0.6));
+  if (t > UNLOCK - 0.1 && t < UNLOCK + 0.1) sheenAt(passEl, t, UNLOCK);
+  else if (t >= UNLOCK) sheenAt(passEl, t, UNLOCK);
+
+  // sparks around pass grid
+  const sp = $$('.spark', sparks);
+  const cx = 12 + 144, cy = topY + 110;
+  sparkData.forEach((d, i) => {
+    const p = seg(t, UNLOCK + d.delay, UNLOCK + d.delay + 1.4);
+    const r = d.d * eo(p);
+    S(sp[i], { left: `${cx + Math.cos(d.a) * r}px`, top: `${cy + Math.sin(d.a) * r * 0.8 - p * 30}px`, opacity: p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0, transform: `scale(${d.s})` });
+  });
+
+  // ---- Banners
+  const b1 = spring(seg(t, 15.0, 15.7)) * (1 - eio(seg(t, 17.6, 18.1)));
+  $('#ban1').style.transform = `translateY(${lerp(-140, 0, b1)}px)`;
+  const b2 = spring(seg(t, UNLOCK + 0.25, UNLOCK + 0.95)) * (1 - eio(seg(t, 22.3, 22.75)));
+  $('#ban2').style.transform = `translateY(${lerp(-140, 0, b2)}px)`;
+
+  // ---- Outro
+  const o = eo5(seg(t, 23.4, 24.6));
+  S($('#outro'), { opacity: o, transform: `translateY(${(1 - o) * 24}px)`, filter: `blur(${(1 - o) * 8}px)` });
+  $('#fadeout').style.opacity = eio(seg(t, 25.9, 26.5));
+}
+
+window.renderAt = renderAt;
+window.DURATION = DURATION;
+
+/* Fit stage to window when viewed in a browser; realtime loop unless ?render */
+const params = new URLSearchParams(location.search);
+if (!params.has('render')) {
+  const fit = () => {
+    const s = Math.min(innerWidth / 540, innerHeight / 960);
+    document.getElementById('stage').style.transform = `scale(${s})`;
+  };
+  addEventListener('resize', fit); fit();
+  let start = null;
+  const loop = ts => { if (start === null) start = ts; renderAt(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+  document.fonts.ready.then(() => requestAnimationFrame(loop));
+} else {
+  renderAt(0);
+}
+</script>
+</body>
+</html>

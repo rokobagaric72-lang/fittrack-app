@@ -1,0 +1,10 @@
+{
+  "totalStamps": 10,
+  "initialStamps": 1,
+  "reward": {
+    "id": "free-bowl",
+    "title": "Deine nächste Bowl geht auf uns!",
+    "description": "Eine Signature Bowl deiner Wahl – mit echtem Açaí, frisch für dich gemacht.",
+    "imageUrl": null
+  }
+}
