@@ -58,4 +58,4 @@ promo/             Konzeptvideo
 
 ## Promo-Video
 
-`promo/morberry-wallet.mp4` (1080×1920, 26,5 s): Konzeptvideo des Wallet-Ablaufs. Neu rendern mit `node promo/render-video.cjs`.
+`promo/morberry-wallet.mp4` (1080×1920, 31 s): Konzeptvideo – Karte ins Wallet, Scan an der Kasse, Live-Stempel, 10/10 „YOU DID IT!“, Einlösung und neue Runde. Neu rendern mit `node promo/render-video.cjs`.
