@@ -45,7 +45,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <Field label="Ihr Name" htmlFor="fullName" error={errors.fullName?.message}>
         <Input autoComplete="name" {...form.register("fullName")} />
       </Field>

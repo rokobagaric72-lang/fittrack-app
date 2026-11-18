@@ -14,6 +14,7 @@ export function Field({
   required,
   className,
   children,
+  wireChild = true,
 }: {
   label: string;
   htmlFor: string;
@@ -22,6 +23,8 @@ export function Field({
   required?: boolean;
   className?: string;
   children: React.ReactNode;
+  /** false, wenn das Kind id/aria-Attribute selbst an das fokussierbare Element weitergibt */
+  wireChild?: boolean;
 }) {
   const errorId = `${htmlFor}-error`;
   const hintId = `${htmlFor}-hint`;
@@ -35,7 +38,7 @@ export function Field({
           </span>
         )}
       </Label>
-      {React.isValidElement<Record<string, unknown>>(children)
+      {wireChild && React.isValidElement<Record<string, unknown>>(children)
         ? React.cloneElement(children, {
             id: htmlFor,
             "aria-invalid": error ? true : undefined,
@@ -85,12 +88,17 @@ export function SelectField<T extends FieldValues>({
       control={control}
       name={name}
       render={({ field }) => (
-        <Field label={label} htmlFor={id} error={error} required={required} className={className} hint={hint}>
+        <Field label={label} htmlFor={id} error={error} required={required} className={className} hint={hint} wireChild={false}>
           <Select
             value={field.value === "" || field.value == null ? "__none" : String(field.value)}
             onValueChange={(v) => field.onChange(v === "__none" ? "" : v)}
           >
-            <SelectTrigger onBlur={field.onBlur}>
+            <SelectTrigger
+              id={id}
+              onBlur={field.onBlur}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+            >
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>

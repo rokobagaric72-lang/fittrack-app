@@ -93,3 +93,9 @@ export function dayLabel(key: string): string {
 export function weekStart(value: DateInput, timeZone = DEFAULT_TZ) {
   return startOfWeek(new Date(value), { in: tz(timeZone), weekStartsOn: 1 });
 }
+
+/** Nächste volle Stunde + offsetHours (für Formular-Vorbelegungen). */
+export function nextFullHour(offsetHours = 0, now = new Date()): Date {
+  const d = new Date(Math.ceil(now.getTime() / 3_600_000) * 3_600_000);
+  return new Date(d.getTime() + offsetHours * 3_600_000);
+}

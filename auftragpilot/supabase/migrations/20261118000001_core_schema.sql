@@ -336,8 +336,9 @@ create table public.notifications (
   created_at timestamptz not null default now()
 );
 create index notifications_user_idx on public.notifications (user_id, workspace_id, created_at desc);
+-- NULL-Werte gelten als verschieden → nur gesetzte dedupe_keys sind eindeutig
 create unique index notifications_dedupe_unique
-  on public.notifications (user_id, dedupe_key) where dedupe_key is not null;
+  on public.notifications (user_id, dedupe_key);
 
 -- -----------------------------------------------------------------------------
 -- notification_preferences (E-Mail nur nach ausdrücklicher Zustimmung)

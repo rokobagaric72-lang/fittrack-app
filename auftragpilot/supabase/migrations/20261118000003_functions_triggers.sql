@@ -317,6 +317,9 @@ begin
     perform public.add_activity(new.workspace_id, new.lead_id, 'call', new.id, 'call_logged',
       'Anruf mit Lead verknüpft (' || coalesce(nullif(new.caller_name, ''), new.caller_phone, 'Unbekannt') || ')');
   end if;
+  if new.ai_extraction is not null and new.ai_extraction is distinct from old.ai_extraction and not new.is_demo then
+    insert into public.usage_records (workspace_id, metric, source_id) values (new.workspace_id, 'ai_extraction', new.id);
+  end if;
   return new;
 end;
 $$;

@@ -25,7 +25,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: stri
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
       {linkError && (
         <Alert variant="destructive">
           <AlertDescription>Der Link ist ungültig oder abgelaufen. Bitte versuchen Sie es erneut.</AlertDescription>

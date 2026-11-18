@@ -30,7 +30,7 @@ export function OnboardingForm({ defaults }: { defaults: { contactName: string; 
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2" noValidate>
+    <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2" noValidate>
       <Field label="Betriebsname" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2">
         <Input autoComplete="organization" placeholder="z. B. Müller Haustechnik GmbH" {...form.register("name")} />
       </Field>
