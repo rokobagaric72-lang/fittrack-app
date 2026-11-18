@@ -11,6 +11,7 @@ export const N8N_EVENTS = [
   "call.received",
   "callback.created",
   "appointment.confirmed",
+  "integration.test",
 ] as const;
 export type N8nEvent = (typeof N8N_EVENTS)[number];
 
