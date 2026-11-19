@@ -14,16 +14,16 @@ import { handleActionResult } from "@/components/forms/server-errors";
 import { registerAction } from "@/server/actions/auth";
 import { registerSchema, type RegisterInput } from "@/validation/auth";
 
-export function RegisterForm() {
+export function RegisterForm({ next, email }: { next?: string; email?: string }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { fullName: "", email: "", password: "", acceptTerms: false as unknown as true },
+    defaultValues: { fullName: "", email: email ?? "", password: "", acceptTerms: false as unknown as true },
   });
   const { errors, isSubmitting } = form.formState;
 
   async function onSubmit(values: RegisterInput) {
-    const result = await registerAction(values);
+    const result = await registerAction(values, next);
     if (handleActionResult(result, form.setError) && result.data?.needsConfirmation) {
       setSentTo(values.email);
     }

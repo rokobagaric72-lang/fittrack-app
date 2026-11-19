@@ -44,7 +44,8 @@ export async function loginAction(input: unknown, next?: string): Promise<Action
   return result;
 }
 
-export async function registerAction(input: unknown): Promise<ActionResult<{ needsConfirmation: boolean }>> {
+export async function registerAction(input: unknown, next?: string): Promise<ActionResult<{ needsConfirmation: boolean }>> {
+  const target = next && next.startsWith("/einladung/") ? safeNext(next) : "/onboarding";
   const result = await runAction<{ needsConfirmation: boolean }>(async () => {
     const data = parseInput(registerSchema, input);
     await enforceRateLimit("register", 5, 60 * 60_000);
@@ -54,7 +55,7 @@ export async function registerAction(input: unknown): Promise<ActionResult<{ nee
       password: data.password,
       options: {
         data: { full_name: data.fullName },
-        emailRedirectTo: `${publicEnv.appUrl}/auth/callback?next=/onboarding`,
+        emailRedirectTo: `${publicEnv.appUrl}/auth/callback?next=${encodeURIComponent(target)}`,
       },
     });
     if (error) {
@@ -67,7 +68,7 @@ export async function registerAction(input: unknown): Promise<ActionResult<{ nee
     }
     return { ok: true, data: { needsConfirmation: !signUp.session } };
   });
-  if (result.ok && result.data && !result.data.needsConfirmation) redirect("/onboarding");
+  if (result.ok && result.data && !result.data.needsConfirmation) redirect(target);
   return result;
 }
 

@@ -99,3 +99,8 @@ export function nextFullHour(offsetHours = 0, now = new Date()): Date {
   const d = new Date(Math.ceil(now.getTime() / 3_600_000) * 3_600_000);
   return new Date(d.getTime() + offsetHours * 3_600_000);
 }
+
+/** Datum (yyyy-MM-dd) in `days` Tagen in der angegebenen Zeitzone. */
+export function dateInputInDays(days: number, timeZone = DEFAULT_TZ, now = new Date()): string {
+  return isoToDateInput(new Date(now.getTime() + days * 86_400_000), timeZone);
+}

@@ -7,7 +7,7 @@ import { recordIntegrationError } from "@/integrations/errors";
 import { decryptSecret, sha256Hex } from "@/server/crypto";
 import { logger } from "@/server/logger";
 import { extractAndStoreForCall, leadFromExtraction } from "@/server/services/extraction";
-import { notifyUrgentByEmail } from "@/integrations/email/notify";
+import { notifyNewInquiryByEmail, notifyUrgentByEmail } from "@/integrations/email/notify";
 
 type Admin = SupabaseClient<Database>;
 
@@ -200,8 +200,10 @@ async function processCallEvent(
     if (lead) {
       leadId = lead.id;
       await admin.from("calls").update({ lead_id: lead.id }).eq("id", call.id);
-      if (lead.urgency === "emergency" && settings?.notify_on_emergency) {
+      if (["emergency", "high"].includes(lead.urgency) && settings?.notify_on_emergency) {
         await notifyUrgentByEmail(workspaceId, lead.id);
+      } else if (!isDemo) {
+        await notifyNewInquiryByEmail(workspaceId, lead.id);
       }
     }
   }

@@ -47,3 +47,14 @@ export async function notifyCallbacksDueByEmail(workspaceId: string, userIds: st
   });
   await Promise.all(recipients.map((to) => sendEmail(to, "Fällige Rückrufe – AuftragPilot AI", content)));
 }
+
+export async function notifyNewInquiryByEmail(workspaceId: string, leadId: string) {
+  if (!isEmailConfigured()) return;
+  const recipients = await consentingRecipients(workspaceId, "email_new_inquiry");
+  const content = renderEmail({
+    title: "Neue Anfrage eingegangen",
+    paragraphs: ["Über die Telefonie-Integration ist eine neue Anfrage eingegangen. Bitte prüfen Sie die automatisch erfassten Angaben."],
+    cta: { label: "Anfrage öffnen", url: `${publicEnv.appUrl}/leads/${leadId}` },
+  });
+  await Promise.all(recipients.map((to) => sendEmail(to, "Neue Anfrage – AuftragPilot AI", content)));
+}
