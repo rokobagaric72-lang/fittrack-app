@@ -294,7 +294,8 @@ begin
       case new.outcome when 'missed' then 'Verpasster Anruf' when 'voicemail' then 'Mailbox-Nachricht'
         else 'Anruf erfasst' end || ' (' || who || ')');
   end if;
-  if new.source = 'provider' then
+  -- Demo-Anrufe durchlaufen dieselbe Kette wie echte Anbieter-Anrufe
+  if new.source in ('provider', 'demo') and new.provider is not null then
     perform public.notify_workspace(new.workspace_id, 'new_inquiry',
       case new.outcome when 'missed' then 'Verpasster Anruf: ' else 'Neuer Anruf: ' end || who,
       left(new.summary, 300), '/anrufe/' || new.id, 'call-new:' || new.id);
