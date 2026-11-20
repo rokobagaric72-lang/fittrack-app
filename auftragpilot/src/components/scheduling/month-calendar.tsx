@@ -46,9 +46,9 @@ export function MonthCalendar({
   const monthKey = format(month, "yyyy-MM", inTz);
 
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="rounded-3xl bg-card shadow-card overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-        <h2 className="text-lg font-semibold capitalize">{format(month, "MMMM yyyy", { ...inTz, locale: de })}</h2>
+        <h2 className="text-[24px] font-bold tracking-[-0.03em] capitalize">{format(month, "MMMM yyyy", { ...inTz, locale: de })}</h2>
         <div className="flex gap-1">
           <Button variant="outline" size="icon-sm" asChild>
             <Link href={prevHref} aria-label="Vorheriger Monat"><ChevronLeft /></Link>
@@ -81,7 +81,7 @@ export function MonthCalendar({
                 <span
                   className={cn(
                     "inline-flex size-6 items-center justify-center rounded-full text-xs tabular",
-                    key === today && "bg-primary font-semibold text-primary-foreground",
+                    key === today && "bg-ios-red font-semibold text-white",
                     !inMonth && "text-muted-foreground",
                   )}
                 >
@@ -100,7 +100,7 @@ export function MonthCalendar({
                   <li key={a.id}>
                     <Link
                       href={`/termine?monat=${monthKey}&termin=${a.id}`}
-                      className={cn("block truncate rounded border-l-2 px-1.5 py-0.5 text-[11px] leading-tight hover:brightness-95", STATUS_STYLE[a.status])}
+                      className={cn("block truncate rounded-md border-l-[3px] px-1.5 py-0.5 text-[11px] leading-tight transition hover:brightness-95", STATUS_STYLE[a.status])}
                       title={`${formatTime(a.starts_at, timeZone)} ${a.title}`}
                     >
                       <span className="hidden font-medium sm:inline">{formatTime(a.starts_at, timeZone)} </span>

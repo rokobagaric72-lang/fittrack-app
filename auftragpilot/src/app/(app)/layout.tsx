@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { UserMenu } from "@/components/layout/user-menu";
-import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
 import { requireWorkspace } from "@/server/auth/context";
 import { ROLE_LABELS } from "@/server/auth/permissions";
 import { isPlatformAdmin } from "@/server/admin/guard";
@@ -27,34 +27,42 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-dvh">
       <a
         href="#inhalt"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:shadow"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:shadow-float"
       >
         Zum Inhalt springen
       </a>
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
-        <div className="border-b border-sidebar-border px-5 py-4">
-          <Link href="/dashboard" aria-label="Zum Dashboard">
-            <Logo inverted />
+      <aside className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar backdrop-blur-2xl lg:flex">
+        <div className="px-5 pt-6 pb-1">
+          <Link href="/dashboard" aria-label="Zur Übersicht">
+            <Logo />
           </Link>
-          <p className="mt-3 truncate text-xs text-sidebar-muted" title={ctx.workspace.name}>
-            {ctx.workspace.name}
-          </p>
         </div>
         <SidebarNav {...navProps} />
+        <div className="m-3 flex items-center gap-3 rounded-2xl bg-white/70 p-3 shadow-card">
+          <Avatar name={ctx.workspace.name} className="size-9 rounded-[10px]" />
+          <div className="min-w-0">
+            <p className="truncate text-[14px] font-semibold tracking-[-0.01em]" title={ctx.workspace.name}>{ctx.workspace.name}</p>
+            <p className="text-[12px] text-muted-foreground">{ROLE_LABELS[ctx.role]}</p>
+          </div>
+        </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card/90 px-3 backdrop-blur sm:px-6">
+        <header className="glass sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-black/[0.06] px-3 sm:px-6">
           <MobileNav {...navProps} workspaceName={ctx.workspace.name} />
-          <span className="truncate text-sm font-medium lg:hidden">{ctx.workspace.name}</span>
+          <span className="truncate text-[15px] font-semibold lg:hidden">{ctx.workspace.name}</span>
           <div className="ml-auto flex items-center gap-1.5">
-            <Button variant="ghost" size="icon" asChild className="relative">
-              <Link href="/benachrichtigungen" aria-label={`Benachrichtigungen (${unread ?? 0} ungelesen)`}>
-                <Bell />
-                {(unread ?? 0) > 0 && (
-                  <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-destructive ring-2 ring-card" />
-                )}
-              </Link>
-            </Button>
+            <Link
+              href="/benachrichtigungen"
+              aria-label={`Mitteilungen (${unread ?? 0} ungelesen)`}
+              className="relative inline-flex size-10 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-black/[0.05]"
+            >
+              <Bell className="size-[19px]" />
+              {(unread ?? 0) > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-[18px] rounded-full bg-ios-red px-1 text-center text-[11px] leading-[18px] font-semibold text-white ring-2 ring-white tabular">
+                  {(unread ?? 0) > 9 ? "9+" : unread}
+                </span>
+              )}
+            </Link>
             <UserMenu
               name={ctx.profile.full_name ?? ""}
               email={ctx.user.email}
@@ -63,7 +71,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             />
           </div>
         </header>
-        <main id="inhalt" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+        <main id="inhalt" className="appear mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-8 lg:py-12">
           {children}
         </main>
       </div>

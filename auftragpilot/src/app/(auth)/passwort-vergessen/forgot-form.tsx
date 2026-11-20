@@ -38,7 +38,7 @@ export function ForgotPasswordForm() {
       <Field label="E-Mail-Adresse" htmlFor="email" error={form.formState.errors.email?.message}>
         <Input type="email" autoComplete="email" {...form.register("email")} />
       </Field>
-      <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
         Link anfordern
       </Button>

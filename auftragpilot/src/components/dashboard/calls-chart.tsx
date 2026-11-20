@@ -22,7 +22,7 @@ type TooltipEntry = { name?: string; value?: number; color?: string };
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: TooltipEntry[]; label?: string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
+    <div className="rounded-xl bg-white/90 px-3.5 py-2.5 text-[13px] shadow-float backdrop-blur-xl">
       <p className="mb-1 font-medium">{label ? dayLabel(label) : ""}</p>
       {payload.map((p) => (
         <p key={p.name} className="flex items-center gap-2 text-muted-foreground">
@@ -42,14 +42,15 @@ export function CallsChart({ data }: { data: DailyPoint[] }) {
       <div className="h-64" role="img" aria-label={`Anrufe pro Tag, insgesamt ${total}`}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 4, left: -18, bottom: 0 }} barCategoryGap="28%">
-            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <CartesianGrid vertical={false} stroke="rgba(0,0,0,0.06)" strokeDasharray="0" />
             <XAxis dataKey="day" tickFormatter={dayLabel} {...axisProps} interval="preserveStartEnd" minTickGap={16} />
             <YAxis allowDecimals={false} {...axisProps} />
-            <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)" }} />
+            <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(0,0,0,0.035)", radius: 8 }} />
             <Legend
-              iconType="square"
+              iconType="circle"
               iconSize={10}
               wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)", paddingTop: 8 }}
+              formatter={(value: string) => <span style={{ color: "var(--muted-foreground)" }}>{value}</span>}
             />
             {SERIES.map((s, i) => (
               <Bar
@@ -60,7 +61,7 @@ export function CallsChart({ data }: { data: DailyPoint[] }) {
                 fill={s.color}
                 stroke="var(--card)"
                 strokeWidth={2}
-                radius={i === SERIES.length - 1 ? [4, 4, 0, 0] : 0}
+                radius={i === SERIES.length - 1 ? [6, 6, 0, 0] : 0}
                 maxBarSize={36}
                 isAnimationActive={false}
               />
@@ -78,11 +79,11 @@ export function LeadsChart({ data }: { data: DailyPoint[] }) {
     <div className="h-48" role="img" aria-label="Neue Leads pro Tag">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 4, left: -18, bottom: 0 }} barCategoryGap="28%">
-          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <CartesianGrid vertical={false} stroke="rgba(0,0,0,0.06)" strokeDasharray="0" />
           <XAxis dataKey="day" tickFormatter={dayLabel} {...axisProps} interval="preserveStartEnd" minTickGap={16} />
           <YAxis allowDecimals={false} {...axisProps} />
-          <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)" }} />
-          <Bar dataKey="leads" name="Neue Leads" fill={SINGLE_SERIES_COLOR} radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+          <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(0,0,0,0.035)", radius: 8 }} />
+          <Bar dataKey="leads" name="Neue Leads" fill={SINGLE_SERIES_COLOR} radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -92,10 +93,10 @@ export function LeadsChart({ data }: { data: DailyPoint[] }) {
 function ChartTable({ data }: { data: DailyPoint[] }) {
   return (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">Als Tabelle anzeigen</summary>
-      <div className="mt-2 max-h-56 overflow-auto rounded-md border">
+      <summary className="cursor-pointer text-[13px] text-primary hover:underline">Als Tabelle anzeigen</summary>
+      <div className="mt-2 max-h-56 overflow-auto rounded-xl bg-black/[0.03]">
         <table className="w-full text-xs">
-          <thead className="sticky top-0 bg-muted">
+          <thead className="sticky top-0 bg-[#ececf0]">
             <tr>
               <th className="px-2 py-1.5 text-left font-medium">Tag</th>
               {SERIES.map((s) => (

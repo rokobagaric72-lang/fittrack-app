@@ -150,7 +150,7 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/ter
               {sp.vergangen === "1" ? "Nur anstehende anzeigen" : "Alle inkl. vergangener anzeigen"}
             </Link>
           </div>
-          <div className="rounded-xl border bg-card">
+          <div className="rounded-3xl bg-card shadow-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>

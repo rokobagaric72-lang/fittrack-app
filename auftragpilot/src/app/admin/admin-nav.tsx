@@ -14,10 +14,10 @@ const ITEMS = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Admin" className="flex gap-1 overflow-x-auto">
+    <nav aria-label="Admin" className="inline-flex gap-0.5 overflow-x-auto rounded-full bg-black/[0.06] p-[3px]">
       {ITEMS.map((i) => (
         <Link key={i.href} href={i.href} aria-current={pathname === i.href ? "page" : undefined}
-          className={cn("rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap", pathname === i.href ? "bg-white/15 text-white" : "text-sidebar-muted hover:text-white")}>
+          className={cn("rounded-full px-3.5 py-1.5 text-[14px] font-medium whitespace-nowrap transition-all", pathname === i.href ? "bg-white text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-muted-foreground hover:text-foreground")}>
           {i.label}
         </Link>
       ))}

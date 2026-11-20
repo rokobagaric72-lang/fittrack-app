@@ -4,7 +4,7 @@ import {
   CalendarDays,
   CreditCard,
   FileText,
-  LayoutDashboard,
+  LayoutGrid,
   Phone,
   PhoneCall,
   Settings,
@@ -12,20 +12,21 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon; ownerOnly?: boolean };
+/** `tile` = Farbe der Icon-Kachel (iOS-Systemfarben). */
+export type NavItem = { href: string; label: string; icon: LucideIcon; tile: string; ownerOnly?: boolean };
 
 export const NAV_MAIN: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/anrufe", label: "Anrufe", icon: Phone },
-  { href: "/leads", label: "Leads", icon: Users },
-  { href: "/termine", label: "Termine", icon: CalendarDays },
-  { href: "/rueckrufe", label: "Rückrufe", icon: PhoneCall },
-  { href: "/angebote", label: "Angebote", icon: FileText },
+  { href: "/dashboard", label: "Übersicht", icon: LayoutGrid, tile: "bg-ios-blue" },
+  { href: "/anrufe", label: "Anrufe", icon: Phone, tile: "bg-ios-green" },
+  { href: "/leads", label: "Leads", icon: Users, tile: "bg-ios-orange" },
+  { href: "/termine", label: "Termine", icon: CalendarDays, tile: "bg-ios-red" },
+  { href: "/rueckrufe", label: "Rückrufe", icon: PhoneCall, tile: "bg-ios-teal" },
+  { href: "/angebote", label: "Angebote", icon: FileText, tile: "bg-ios-indigo" },
 ];
 
 export const NAV_SECONDARY: NavItem[] = [
-  { href: "/benachrichtigungen", label: "Benachrichtigungen", icon: Bell },
-  { href: "/assistent", label: "KI-Telefonassistent", icon: Bot },
-  { href: "/einstellungen", label: "Einstellungen", icon: Settings },
-  { href: "/abonnement", label: "Abonnement", icon: CreditCard, ownerOnly: true },
+  { href: "/benachrichtigungen", label: "Mitteilungen", icon: Bell, tile: "bg-ios-pink" },
+  { href: "/assistent", label: "KI-Assistent", icon: Bot, tile: "bg-ios-purple" },
+  { href: "/einstellungen", label: "Einstellungen", icon: Settings, tile: "bg-ios-gray" },
+  { href: "/abonnement", label: "Abonnement", icon: CreditCard, tile: "bg-ios-green", ownerOnly: true },
 ];

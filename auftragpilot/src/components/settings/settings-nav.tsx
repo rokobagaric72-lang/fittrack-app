@@ -27,8 +27,8 @@ export function SettingsNav() {
                 href={i.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "block rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap",
-                  active ? "bg-card text-foreground shadow-xs ring-1 ring-border" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "block rounded-xl px-3.5 py-2 text-[15px] whitespace-nowrap transition-colors",
+                  active ? "bg-card font-semibold text-foreground shadow-card" : "text-muted-foreground hover:bg-black/[0.04] hover:text-foreground",
                 )}
               >
                 {i.label}

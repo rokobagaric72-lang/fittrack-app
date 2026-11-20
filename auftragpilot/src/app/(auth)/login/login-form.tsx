@@ -42,7 +42,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: stri
           Passwort vergessen?
         </Link>
       </div>
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="animate-spin" />}
         Anmelden
       </Button>

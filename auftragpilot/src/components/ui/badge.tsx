@@ -3,19 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium tracking-[-0.005em] [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
         secondary: "border-transparent bg-secondary text-secondary-foreground",
-        outline: "text-foreground",
-        muted: "border-transparent bg-muted text-muted-foreground",
-        accent: "border-transparent bg-accent text-accent-foreground",
-        success: "border-transparent bg-success/12 text-[oklch(0.42_0.1_155)]",
-        warning: "border-transparent bg-warning/18 text-[oklch(0.45_0.1_60)]",
-        danger: "border-transparent bg-destructive/10 text-destructive",
-        info: "border-transparent bg-[oklch(0.94_0.03_255)] text-[oklch(0.38_0.1_258)]",
+        outline: "border-black/10 text-foreground",
+        muted: "border-transparent bg-black/[0.05] text-[#6e6e73]",
+        accent: "border-transparent bg-[#30b0c7]/12 text-[#0f6f80]",
+        success: "border-transparent bg-[#30c158]/14 text-[#16773a]",
+        warning: "border-transparent bg-[#ff9500]/15 text-[#a35a00]",
+        danger: "border-transparent bg-[#ff3b30]/12 text-[#c4150b]",
+        info: "border-transparent bg-[#0a84ff]/12 text-[#0058b0]",
       },
     },
     defaultVariants: { variant: "default" },

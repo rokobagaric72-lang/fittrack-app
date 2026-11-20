@@ -64,7 +64,7 @@ export default async function CallsPage({ searchParams }: PageProps<"/anrufe">) 
         />
       ) : (
         <>
-          <div className="rounded-xl border bg-card">
+          <div className="rounded-3xl bg-card shadow-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>

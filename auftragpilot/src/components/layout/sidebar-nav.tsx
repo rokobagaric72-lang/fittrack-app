@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { NAV_MAIN, NAV_SECONDARY, type NavItem } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +14,16 @@ function NavLink({ item, active, badge, onNavigate }: { item: NavItem; active: b
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none",
-        active ? "bg-sidebar-accent text-white" : "text-sidebar-muted hover:bg-sidebar-accent/60 hover:text-white",
+        "group flex items-center gap-3 rounded-xl px-2.5 py-[7px] text-[15px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none",
+        active ? "bg-sidebar-accent font-semibold text-foreground" : "text-foreground/85 hover:bg-black/[0.035]",
       )}
     >
-      <Icon className={cn("size-4", active ? "text-[oklch(0.82_0.08_195)]" : "")} />
-      <span className="flex-1">{item.label}</span>
+      <span className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-[8px] text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)]", item.tile)}>
+        <Icon className="size-[15px]" strokeWidth={2.2} />
+      </span>
+      <span className="flex-1 tracking-[-0.01em]">{item.label}</span>
       {badge ? (
-        <span className="rounded-full bg-[oklch(0.6_0.1_195)] px-1.5 text-[11px] font-semibold text-white tabular">
+        <span className="min-w-5 rounded-full bg-ios-red px-1.5 text-center text-[12px] leading-5 font-semibold text-white tabular">
           {badge > 99 ? "99+" : badge}
         </span>
       ) : null}
@@ -44,13 +46,13 @@ export function SidebarNav({
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   return (
     <nav aria-label="Hauptnavigation" className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         {NAV_MAIN.map((item) => (
           <NavLink key={item.href} item={item} active={isActive(item.href)} onNavigate={onNavigate} />
         ))}
       </div>
-      <div className="space-y-1">
-        <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-sidebar-muted/70 uppercase">Verwaltung</p>
+      <div className="space-y-0.5">
+        <p className="px-2.5 pb-1.5 text-[12px] font-semibold text-sidebar-muted">Verwaltung</p>
         {NAV_SECONDARY.filter((i) => !i.ownerOnly || isOwner).map((item) => (
           <NavLink
             key={item.href}
@@ -62,7 +64,7 @@ export function SidebarNav({
         ))}
         {isPlatformAdmin && (
           <NavLink
-            item={{ href: "/admin", label: "Plattform-Admin", icon: ShieldAlert }}
+            item={{ href: "/admin", label: "Plattform-Admin", icon: ShieldCheck, tile: "bg-[#1d1d1f]" }}
             active={isActive("/admin")}
             onNavigate={onNavigate}
           />

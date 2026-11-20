@@ -4,65 +4,88 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * AuftragPilot Designsystem
- * Primär: dunkles Marineblau · Akzent: dezentes Petrol · Hintergrund: helles Kühlgrau
+ * AuftragPilot Designsystem – inspiriert von Apples Human Interface:
+ * helles Grau als Bühne, weiße Flächen, tiefes Schwarz für Text,
+ * ein klares Blau für Aktionen, lebendige Systemfarben für Icons.
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 1.125rem;
 
-  --background: oklch(0.985 0.003 247);
-  --foreground: oklch(0.21 0.035 258);
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.035 258);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.035 258);
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --popover: rgba(255, 255, 255, 0.92);
+  --popover-foreground: #1d1d1f;
 
-  /* Marineblau */
-  --primary: oklch(0.29 0.075 260);
-  --primary-foreground: oklch(0.985 0.003 247);
+  /* Aktionsfarbe (Apple-Blau) */
+  --primary: #0071e3;
+  --primary-hover: #0077ed;
+  --primary-foreground: #ffffff;
 
-  --secondary: oklch(0.955 0.008 255);
-  --secondary-foreground: oklch(0.27 0.06 260);
+  --secondary: #e8e8ed;
+  --secondary-foreground: #1d1d1f;
 
-  --muted: oklch(0.962 0.006 255);
-  --muted-foreground: oklch(0.5 0.025 257);
+  --muted: #f0f0f3;
+  --muted-foreground: #6e6e73;
 
-  /* dezenter Petrol-Akzent */
-  --accent: oklch(0.95 0.025 195);
-  --accent-foreground: oklch(0.38 0.07 200);
-  --brand-accent: oklch(0.6 0.1 195);
+  --accent: #e8f1fd;
+  --accent-foreground: #0058b0;
+  --brand-accent: #0071e3;
 
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.56 0.13 155);
-  --warning: oklch(0.72 0.15 70);
+  --destructive: #d70015;
+  --destructive-foreground: #ffffff;
+  --success: #1f9d55;
+  --warning: #f5a623;
 
-  --border: oklch(0.915 0.01 255);
-  --input: oklch(0.89 0.012 255);
-  --ring: oklch(0.45 0.09 255);
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.1);
+  --ring: #0071e3;
 
-  --chart-1: oklch(0.36 0.09 260);
-  --chart-2: oklch(0.62 0.1 195);
-  --chart-3: oklch(0.72 0.14 70);
-  --chart-4: oklch(0.6 0.17 27);
-  --chart-5: oklch(0.7 0.03 257);
+  --chart-1: #0a6cdf;
+  --chart-2: #16a39a;
+  --chart-3: #e0820b;
+  --chart-4: #d70015;
+  --chart-5: #8e8e93;
 
-  --sidebar: oklch(0.24 0.06 260);
-  --sidebar-foreground: oklch(0.93 0.01 255);
-  --sidebar-muted: oklch(0.72 0.03 255);
-  --sidebar-accent: oklch(0.31 0.07 260);
-  --sidebar-border: oklch(0.32 0.05 260);
+  /* Seitenleiste: Milchglas wie in macOS */
+  --sidebar: rgba(246, 246, 248, 0.82);
+  --sidebar-foreground: #1d1d1f;
+  --sidebar-muted: #6e6e73;
+  --sidebar-accent: rgba(0, 0, 0, 0.055);
+  --sidebar-border: rgba(0, 0, 0, 0.07);
+
+  /* iOS-Systemfarben für Icon-Kacheln */
+  --ios-blue: #0a84ff;
+  --ios-green: #30c158;
+  --ios-orange: #ff9500;
+  --ios-red: #ff3b30;
+  --ios-purple: #af52de;
+  --ios-pink: #ff2d55;
+  --ios-teal: #30b0c7;
+  --ios-indigo: #5856d6;
+  --ios-gray: #8e8e93;
+
+  --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.02), 0 4px 24px -8px rgba(0, 0, 0, 0.08);
+  --shadow-float: 0 12px 40px -12px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-geist-sans), "Helvetica Neue",
+    Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", var(--font-geist-mono), monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) - 10px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 10px);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -71,6 +94,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -96,6 +120,15 @@
   --color-sidebar-muted: var(--sidebar-muted);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-border: var(--sidebar-border);
+  --color-ios-blue: var(--ios-blue);
+  --color-ios-green: var(--ios-green);
+  --color-ios-orange: var(--ios-orange);
+  --color-ios-red: var(--ios-red);
+  --color-ios-purple: var(--ios-purple);
+  --color-ios-pink: var(--ios-pink);
+  --color-ios-teal: var(--ios-teal);
+  --color-ios-indigo: var(--ios-indigo);
+  --color-ios-gray: var(--ios-gray);
 }
 
 @layer base {
@@ -104,20 +137,70 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "cv11", "ss01";
+    letter-spacing: -0.011em;
   }
   h1,
   h2,
   h3 {
-    @apply tracking-tight;
+    letter-spacing: -0.022em;
+  }
+  ::selection {
+    background: rgba(0, 113, 227, 0.18);
   }
 }
 
 @layer utilities {
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  /* Milchglas für Navigation und schwebende Flächen */
+  .glass {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  /* Großer Verlaufstext für Headlines */
+  .text-gradient {
+    background: linear-gradient(120deg, #1d1d1f 10%, #0071e3 55%, #af52de 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .appear {
+    animation: appear 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .appear-delay-1 { animation-delay: 60ms; }
+  .appear-delay-2 { animation-delay: 120ms; }
+  .appear-delay-3 { animation-delay: 180ms; }
+  .appear-delay-4 { animation-delay: 240ms; }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

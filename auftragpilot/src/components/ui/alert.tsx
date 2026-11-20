@@ -3,15 +3,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
+  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-2xl border-0 px-5 py-4 text-[15px] has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
-        info: "border-[oklch(0.88_0.04_255)] bg-[oklch(0.97_0.015_255)] text-[oklch(0.33_0.08_258)]",
-        warning: "border-warning/40 bg-warning/10 text-[oklch(0.4_0.09_60)]",
-        destructive: "border-destructive/30 bg-destructive/5 text-destructive",
-        success: "border-success/30 bg-success/8 text-[oklch(0.38_0.09_155)]",
+        default: "bg-card text-card-foreground shadow-card",
+        info: "bg-[#0a84ff]/[0.08] text-[#0b4a8b]",
+        warning: "bg-[#ff9500]/[0.11] text-[#7a4300]",
+        destructive: "bg-[#ff3b30]/[0.09] text-[#a3120a]",
+        success: "bg-[#30c158]/[0.11] text-[#145f2f]",
       },
     },
     defaultVariants: { variant: "default" },

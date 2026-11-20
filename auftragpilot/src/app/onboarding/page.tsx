@@ -15,12 +15,12 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
   const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).single();
 
   return (
-    <main className="min-h-dvh bg-background px-4 py-10">
-      <div className="mx-auto max-w-xl space-y-8">
+    <main className="min-h-dvh px-4 py-12">
+      <div className="appear mx-auto max-w-xl space-y-8">
         <Logo />
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Ihren Betrieb einrichten</CardTitle>
+            <CardTitle className="text-[28px] font-bold tracking-[-0.03em]">Erzählen Sie uns von Ihrem Betrieb.</CardTitle>
             <CardDescription>
               Diese Angaben nutzen wir für Ihr Unternehmensprofil und den Telefonassistenten. Sie können alles später in
               den Einstellungen ändern.

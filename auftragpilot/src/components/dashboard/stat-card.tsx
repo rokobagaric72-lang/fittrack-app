@@ -1,6 +1,5 @@
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function StatCard({
@@ -9,34 +8,41 @@ export function StatCard({
   hint,
   icon: Icon,
   href,
+  tile = "bg-ios-blue",
   tone = "default",
+  className,
 }: {
   label: string;
   value: string | number;
   hint?: React.ReactNode;
   icon: LucideIcon;
   href?: string;
+  tile?: string;
   tone?: "default" | "warning";
+  className?: string;
 }) {
   const body = (
-    <Card className="h-full gap-0 p-5 transition-shadow group-hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        <span
-          className={cn(
-            "inline-flex size-8 items-center justify-center rounded-md",
-            tone === "warning" ? "bg-warning/15 text-[oklch(0.5_0.11_60)]" : "bg-accent text-accent-foreground",
-          )}
-        >
-          <Icon className="size-4" />
+    <div
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden rounded-3xl bg-card p-6 shadow-card transition-all duration-300 ease-out group-hover:-translate-y-0.5 group-hover:shadow-float",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <span className={cn("inline-flex size-10 items-center justify-center rounded-[12px] text-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)]", tile)}>
+          <Icon className="size-5" strokeWidth={2.1} />
         </span>
+        {href && <ChevronRight className="size-5 text-black/20 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-black/40" />}
       </div>
-      <p className="mt-2 text-3xl font-semibold tabular">{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
-    </Card>
+      <p className="mt-5 text-[15px] font-medium text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-[44px] leading-none font-semibold tracking-[-0.04em] tabular">{value}</p>
+      {hint && (
+        <p className={cn("mt-2.5 text-[13px]", tone === "warning" ? "font-medium text-[#c4150b]" : "text-muted-foreground")}>{hint}</p>
+      )}
+    </div>
   );
   return href ? (
-    <Link href={href} className="group rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+    <Link href={href} className="group rounded-3xl focus-visible:ring-4 focus-visible:ring-ring/25 focus-visible:outline-none">
       {body}
     </Link>
   ) : (

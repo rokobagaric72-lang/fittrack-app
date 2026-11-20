@@ -9,7 +9,7 @@ import type { LeadListItem } from "@/server/queries/leads";
 
 export function LeadsTable({ leads, memberNames, timeZone }: { leads: LeadListItem[]; memberNames: Record<string, string>; timeZone: string }) {
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="rounded-3xl bg-card shadow-card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>

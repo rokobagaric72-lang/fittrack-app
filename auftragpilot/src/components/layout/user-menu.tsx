@@ -30,7 +30,7 @@ export function UserMenu({
         className="flex cursor-pointer items-center gap-2 rounded-full p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Benutzermenü"
       >
-        <Avatar name={name || email} />
+        <Avatar name={name || email} className="size-9" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="font-normal">

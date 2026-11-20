@@ -68,8 +68,8 @@ export function LeadsKanban({ leads, memberNames }: { leads: KanbanLead[]; membe
                 if (id) move(id, status);
               }}
               className={cn(
-                "flex min-h-64 flex-col rounded-xl border bg-muted/40 p-2 transition-colors",
-                dragOver === status && "border-ring bg-accent/60",
+                "flex min-h-64 flex-col rounded-3xl bg-black/[0.035] p-2.5 transition-colors",
+                dragOver === status && "bg-primary/10 ring-2 ring-primary/40",
               )}
             >
               <header className="flex items-center justify-between px-1.5 pt-1 pb-2">
@@ -85,7 +85,7 @@ export function LeadsKanban({ leads, memberNames }: { leads: KanbanLead[]; membe
                       e.dataTransfer.setData("text/lead-id", l.id);
                       e.dataTransfer.effectAllowed = "move";
                     }}
-                    className="group relative cursor-grab rounded-lg border bg-card p-3 shadow-xs active:cursor-grabbing"
+                    className="group relative cursor-grab rounded-2xl bg-card p-3.5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-float active:cursor-grabbing"
                   >
                     <div className="flex items-start gap-2">
                       <Link href={`/leads/${l.id}`} className="min-w-0 flex-1 text-sm font-medium hover:underline">
@@ -118,7 +118,7 @@ export function LeadsKanban({ leads, memberNames }: { leads: KanbanLead[]; membe
                   </li>
                 ))}
                 {items.length === 0 && (
-                  <li className="rounded-lg border border-dashed p-3 text-center text-xs text-muted-foreground">
+                  <li className="rounded-2xl border-2 border-dashed border-black/[0.08] p-4 text-center text-[13px] text-muted-foreground">
                     Hierher ziehen
                   </li>
                 )}

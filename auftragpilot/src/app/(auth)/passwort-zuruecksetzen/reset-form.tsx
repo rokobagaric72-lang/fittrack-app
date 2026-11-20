@@ -29,7 +29,7 @@ export function ResetPasswordForm() {
       <Field label="Passwort wiederholen" htmlFor="confirm" error={errors.confirm?.message}>
         <Input type="password" autoComplete="new-password" {...form.register("confirm")} />
       </Field>
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="animate-spin" />}
         Passwort speichern
       </Button>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { segmentedActive, segmentedIdle, segmentedItem, segmentedTrack } from "./segmented";
 
 export function ViewToggle({
   basePath,
@@ -14,7 +15,7 @@ export function ViewToggle({
   views: { key: string; label: string; icon: LucideIcon }[];
 }) {
   return (
-    <nav aria-label="Ansicht" className="inline-flex rounded-lg bg-muted p-[3px]">
+    <nav aria-label="Ansicht" className={segmentedTrack}>
       {views.map(({ key, label, icon: Icon }) => {
         const sp = new URLSearchParams();
         for (const [k, v] of Object.entries(params)) if (typeof v === "string" && k !== "ansicht" && k !== "seite") sp.set(k, v);
@@ -24,10 +25,7 @@ export function ViewToggle({
             key={key}
             href={`${basePath}?${sp.toString()}`}
             aria-current={active === key ? "true" : undefined}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium",
-              active === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-            )}
+            className={cn(segmentedItem, active === key ? segmentedActive : segmentedIdle)}
           >
             <Icon className="size-4" /> {label}
           </Link>

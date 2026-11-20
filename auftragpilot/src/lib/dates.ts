@@ -104,3 +104,16 @@ export function nextFullHour(offsetHours = 0, now = new Date()): Date {
 export function dateInputInDays(days: number, timeZone = DEFAULT_TZ, now = new Date()): string {
   return isoToDateInput(new Date(now.getTime() + days * 86_400_000), timeZone);
 }
+
+/** Begrüßung nach Tageszeit in der Workspace-Zeitzone. */
+export function greeting(timeZone = DEFAULT_TZ, now = new Date()): string {
+  const h = Number(format(now, "H", { in: tz(timeZone) }));
+  if (h < 5) return "Gute Nacht";
+  if (h < 11) return "Guten Morgen";
+  if (h < 18) return "Guten Tag";
+  return "Guten Abend";
+}
+
+export function todayLong(timeZone = DEFAULT_TZ, now = new Date()): string {
+  return format(now, "EEEE, d. MMMM", { in: tz(timeZone), locale: de });
+}

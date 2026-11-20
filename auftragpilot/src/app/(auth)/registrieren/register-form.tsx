@@ -85,7 +85,7 @@ export function RegisterForm({ next, email }: { next?: string; email?: string })
         </div>
         {errors.acceptTerms && <p className="text-xs font-medium text-destructive">{errors.acceptTerms.message}</p>}
       </div>
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="animate-spin" />}
         Konto erstellen
       </Button>

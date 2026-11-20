@@ -16,14 +16,12 @@ export function MobileNav(props: { isOwner: boolean; isPlatformAdmin: boolean; u
           <Menu />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="bg-sidebar p-0 text-sidebar-foreground">
-        <div className="border-b border-sidebar-border px-5 py-4">
+      <SheetContent side="left" className="glass w-[300px] p-0 text-foreground">
+        <div className="px-5 pt-6 pb-2">
           <SheetTitle asChild>
-            <div>
-              <Logo inverted />
-            </div>
+            <div><Logo /></div>
           </SheetTitle>
-          <SheetDescription className="mt-2 truncate text-sidebar-muted">{props.workspaceName}</SheetDescription>
+          <SheetDescription className="mt-2 truncate text-[13px] text-muted-foreground">{props.workspaceName}</SheetDescription>
         </div>
         <SidebarNav {...props} onNavigate={() => setOpen(false)} />
       </SheetContent>
