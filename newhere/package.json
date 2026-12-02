@@ -1,0 +1,27 @@
+{
+  "name": "newhere",
+  "private": true,
+  "version": "0.1.0",
+  "description": "NewHere. — Your new life starts here. Digital relocation, integration & life management platform.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "mobile": "pnpm --filter @newhere/mobile start",
+    "admin": "pnpm --filter @newhere/admin dev",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "test:db": "bash supabase/tests/run-local.sh",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
