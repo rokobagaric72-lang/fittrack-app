@@ -39,3 +39,15 @@ share tokens, not components; types live with the domain (`@newhere/domain`). Av
 
 **ADR-012 – Local DB test harness without Docker.** `supabase/tests/run-local.sh` uses a throw-away
 PostgreSQL cluster plus a minimal Supabase shim, so RLS tests run in CI and on machines without Docker.
+
+**ADR-013 – “Colorful Future” redesign.** Replaced the single-green identity with a Midnight /
+Electric Lime / Cloud White base and nine pastel area colours. Lowercase wordmark `newhere.` with
+the lime dot as recurring element. Plus Jakarta Sans for headlines, Inter for UI. All tokens remain
+central in `@newhere/config`; contrast is enforced by tests.
+
+**ADR-014 – Floating tab bar in layout flow.** The custom tab bar floats visually (rounded,
+shadow) but is not absolutely positioned, so no screen content can be hidden behind it.
+
+**ADR-015 – AI tab without a model.** The AI screen ships its visual identity (orb, input,
+suggestions) but routes questions to the verified guide search and says so explicitly. No simulated
+answers. The model integration remains Phase 2.

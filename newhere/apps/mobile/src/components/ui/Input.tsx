@@ -30,11 +30,11 @@ export function Input({ label, error, hint, style, ...rest }: InputProps) {
         style={[
           typography.body,
           {
-            minHeight: 52,
+            minHeight: 54,
             paddingHorizontal: spacing.md,
             borderRadius: radius.md,
             borderWidth: focused || error ? 2 : 1,
-            borderColor: error ? colors.error : focused ? colors.primary : colors.border,
+            borderColor: error ? colors.error : focused ? colors.text : colors.border,
             backgroundColor: colors.surface,
             color: colors.text,
           },

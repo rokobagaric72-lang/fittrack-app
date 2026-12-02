@@ -30,10 +30,10 @@ export function OptionCard({ label, description, selected, onPress, multi, testI
         gap: spacing.md,
         paddingHorizontal: spacing.lg,
         paddingVertical: spacing.md,
-        borderRadius: radius.md,
+        borderRadius: radius.lg,
         borderWidth: selected ? 2 : 1,
-        borderColor: selected ? colors.primary : colors.border,
-        backgroundColor: selected ? colors.infoSurface : colors.surface,
+        borderColor: selected ? colors.text : colors.border,
+        backgroundColor: selected ? colors.surfaceMuted : colors.surface,
         opacity: pressed ? 0.85 : 1,
       })}
     >

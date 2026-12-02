@@ -23,7 +23,11 @@ import {
 } from '@/components/ui';
 import { useJourney } from '@/hooks/useJourney';
 import { useLocalized } from '@/hooks/useLocalized';
+import { haptics } from '@/lib/haptics';
 import { useAppStore } from '@/store/appStore';
+import { onArea } from '@newhere/config';
+import { AreaSpot } from '@/components/illustrations';
+import { TASK_CATEGORY_VISUAL } from '@/components/illustrations/visuals';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function TaskDetail() {
@@ -56,8 +60,15 @@ export default function TaskDetail() {
     setTaskStatus(template.id, status, to);
     setSheet(false);
     if (to === 'completed') {
+      haptics.success();
       setCelebrate(true);
-      toast(t('task.completedToast'));
+      const phase = view?.phase;
+      const phaseDone =
+        !!phase &&
+        (journey?.views ?? [])
+          .filter((v) => v.phase === phase && v.templateId !== template.id)
+          .every((v) => v.status === 'completed' || v.status === 'not_applicable');
+      toast(phaseDone && phase ? `${t('journey.phaseDone')}: ${t(`milestones.${phase}`)}` : t('task.completedToast'));
       setTimeout(() => setCelebrate(false), 1500);
     }
   };
@@ -78,8 +89,21 @@ export default function TaskDetail() {
       }
     >
       <Stack.Screen options={{ title: t(`phases.${view?.phase ?? template.phase}`) }} />
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title" accessibilityRole="header" testID="task-title">
+      <Card tone={TASK_CATEGORY_VISUAL[template.category].area} size="hero" style={{ gap: spacing.md }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <AreaSpot
+            area={TASK_CATEGORY_VISUAL[template.category].area}
+            icon={TASK_CATEGORY_VISUAL[template.category].icon}
+            size={72}
+            onColor
+          />
+          {celebrate ? (
+            <Animated.View entering={reduceMotion ? undefined : ZoomIn.springify()}>
+              <CheckCircle2 size={40} color={onArea} accessibilityLabel={t('status.completed')} />
+            </Animated.View>
+          ) : null}
+        </View>
+        <Text variant="title" tone="onArea" accessibilityRole="header" testID="task-title">
           {lg(template.title, template.germanTerm)}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, alignItems: 'center' }}>
@@ -93,13 +117,8 @@ export default function TaskDetail() {
             }
             icon={Clock}
           />
-          {celebrate ? (
-            <Animated.View entering={reduceMotion ? undefined : ZoomIn.springify()}>
-              <CheckCircle2 size={28} color={colors.success} accessibilityLabel={t('status.completed')} />
-            </Animated.View>
-          ) : null}
         </View>
-      </View>
+      </Card>
 
       {view?.applicability === 'needs_verification' ? (
         <Card tone="warning" style={{ gap: spacing.sm }}>

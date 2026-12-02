@@ -1,14 +1,20 @@
-import { Pressable, View, type PressableProps, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import { areaColors, shadows, type Area } from '@newhere/config';
+import { View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
+import { PressScale, type PressScaleProps } from './PressScale';
+
+export type CardTone = 'surface' | 'muted' | 'brand' | 'info' | 'warning' | 'error' | 'success' | Area;
 
 interface CardProps extends ViewProps {
-  tone?: 'surface' | 'muted' | 'brand' | 'info' | 'warning' | 'error' | 'success';
+  tone?: CardTone;
   padded?: boolean;
+  size?: 'md' | 'lg' | 'hero';
+  elevated?: boolean;
 }
 
-function useCardStyle(tone: NonNullable<CardProps['tone']>, padded: boolean): StyleProp<ViewStyle> {
-  const { colors, radius, spacing } = useTheme();
-  const bg = {
+function useCardStyle(tone: CardTone, padded: boolean, size: NonNullable<CardProps['size']>, elevated?: boolean): StyleProp<ViewStyle> {
+  const { colors, radius, spacing, scheme } = useTheme();
+  const semantic: Record<string, string> = {
     surface: colors.surface,
     muted: colors.surfaceMuted,
     brand: colors.brandSurface,
@@ -16,27 +22,33 @@ function useCardStyle(tone: NonNullable<CardProps['tone']>, padded: boolean): St
     warning: colors.warningSurface,
     error: colors.errorSurface,
     success: colors.successSurface,
-  }[tone];
+  };
+  const bg = semantic[tone] ?? areaColors[tone as Area];
+  const r = size === 'hero' ? radius.hero : size === 'lg' ? radius.xl : radius.lg;
   return {
     backgroundColor: bg,
-    borderRadius: radius.lg,
-    padding: padded ? spacing.lg : 0,
-    borderWidth: tone === 'surface' ? 1 : 0,
+    borderRadius: r,
+    padding: padded ? (size === 'md' ? spacing.lg : spacing.xl) : 0,
+    borderWidth: tone === 'surface' && scheme === 'light' ? 1 : 0,
     borderColor: colors.border,
+    overflow: 'hidden',
+    ...(elevated ? { ...shadows.soft, shadowColor: colors.shadow } : {}),
   };
 }
 
-export function Card({ tone = 'surface', padded = true, style, ...rest }: CardProps) {
-  const cardStyle = useCardStyle(tone, padded);
+export function Card({ tone = 'surface', padded = true, size = 'md', elevated, style, ...rest }: CardProps) {
+  const cardStyle = useCardStyle(tone, padded, size, elevated);
   return <View style={[cardStyle, style]} {...rest} />;
 }
 
-interface PressableCardProps extends Omit<PressableProps, 'style'> {
-  tone?: CardProps['tone'];
-  style?: StyleProp<ViewStyle>;
+interface PressableCardProps extends PressScaleProps {
+  tone?: CardTone;
+  size?: CardProps['size'];
+  elevated?: boolean;
+  padded?: boolean;
 }
 
-export function PressableCard({ tone = 'surface', style, ...rest }: PressableCardProps) {
-  const cardStyle = useCardStyle(tone, true);
-  return <Pressable accessibilityRole="button" style={({ pressed }) => [cardStyle, { opacity: pressed ? 0.85 : 1 }, style]} {...rest} />;
+export function PressableCard({ tone = 'surface', size = 'md', elevated, padded = true, style, ...rest }: PressableCardProps) {
+  const cardStyle = useCardStyle(tone, padded, size, elevated);
+  return <PressScale accessibilityRole="button" style={[cardStyle, style]} {...rest} />;
 }

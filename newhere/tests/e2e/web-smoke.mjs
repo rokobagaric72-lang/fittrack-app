@@ -78,7 +78,7 @@ try {
   await click('onboarding-next');
   await click('goal-german');
   await click('onboarding-next');
-  const result = page.getByText(/We created \d+ steps for you/);
+  const result = page.getByText(/We mapped \d+ steps for you/);
   await result.waitFor();
   const resultText = await result.innerText();
   ok(`onboarding completed – "${resultText}"`);
@@ -95,7 +95,10 @@ try {
   await click('task-get_landlord_confirmation');
   await tid('task-detail').waitFor();
   await click('task-mark-done');
-  await page.getByText('Step completed. Well done!').waitFor();
+  await page
+    .getByText(/One step closer to home\.|Milestone reached/)
+    .first()
+    .waitFor();
   ok('task can be marked as done (with confirmation)');
   await page.goBack();
 

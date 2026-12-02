@@ -27,3 +27,12 @@
 - Admin dashboard: no automated UI tests; client-side rendering only; article body is edited as JSON.
 - No analytics yet (intentionally); privacy-friendly aggregated metrics are a later task.
 - No pgvector / embeddings yet (Phase 2).
+
+## Design (Colorful Future redesign)
+- Visual QA was done on the **web build** (Chromium, 390×844, light + dark, EN + DE). Native rendering
+  (iOS/Android fonts, shadows, haptics) still needs a device check.
+- Long German compound words can break mid-word in narrow cards (e.g. “Wohnungsgeberbestätigung”);
+  soft hyphenation is not yet applied.
+- The AI orb, scanner and community appear as visual identity / “Planned” cards only.
+- Admin dashboard received the new colour tokens and pill shapes, but no layout redesign.
+- Tablet layouts use the phone layout stretched; dedicated multi-column tablet layouts are not built yet.

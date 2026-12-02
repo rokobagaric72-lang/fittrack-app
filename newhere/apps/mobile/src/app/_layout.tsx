@@ -2,6 +2,8 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
+import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
 import { isRtl } from '@newhere/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
@@ -28,7 +30,14 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
+  });
   const hydrated = useAppStore((s) => s.hydrated);
   const ready = (fontsLoaded || !!fontError) && hydrated;
 
@@ -82,8 +91,8 @@ function AppShell() {
   const header = {
     headerShown: true,
     headerStyle: { backgroundColor: colors.background },
-    headerTintColor: colors.primary,
-    headerTitleStyle: { fontFamily: 'Inter_600SemiBold', color: colors.text },
+    headerTintColor: colors.text,
+    headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold', color: colors.text },
     headerShadowVisible: false,
     headerBackButtonDisplayMode: 'minimal' as const,
   };

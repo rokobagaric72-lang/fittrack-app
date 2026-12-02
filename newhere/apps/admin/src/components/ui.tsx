@@ -14,14 +14,14 @@ export function Button({
   }[variant];
   return (
     <button
-      className={`inline-flex min-h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold disabled:opacity-50 ${styles} ${className}`}
+      className={`inline-flex min-h-10 items-center justify-center rounded-full px-5 text-sm font-semibold disabled:opacity-50 ${styles} ${className}`}
       {...props}
     />
   );
 }
 
 export function Card({ children, className = '' }: PropsWithChildren<{ className?: string }>) {
-  return <section className={`rounded-2xl border border-line bg-surface p-5 ${className}`}>{children}</section>;
+  return <section className={`rounded-3xl border border-line bg-surface p-6 ${className}`}>{children}</section>;
 }
 
 export function Field({ label, children, hint }: PropsWithChildren<{ label: string; hint?: string }>) {

@@ -3,9 +3,19 @@
  */
 export const BRAND = {
   name: 'NewHere',
-  /** The wordmark includes the trailing dot. */
-  wordmark: 'NewHere.',
+  /** Lowercase wordmark; the trailing dot is a recurring brand element (rendered in Electric Lime). */
+  wordmark: 'newhere.',
   slogan: { en: 'Your new life starts here.', de: 'Dein neues Leben beginnt hier.' },
+  /** Secondary marketing statements (EN). */
+  statements: [
+    'New country. New life.',
+    'Find your way. Find your people.',
+    'Everything you need to belong.',
+    'Big changes. Small steps.',
+    'The world is your home.',
+    'A little closer to home.',
+    'Your journey, made simple.',
+  ],
   category: 'Digital Relocation, Integration & Life Management Platform',
   /** Shown wherever users might confuse us with an authority. */
   independenceNotice: {

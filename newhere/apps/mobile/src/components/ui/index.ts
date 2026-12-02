@@ -1,5 +1,7 @@
 export * from './Button';
 export * from './Card';
+export * from './ChoiceCard';
+export * from './PressScale';
 export * from './Feedback';
 export * from './Input';
 export * from './ListRow';

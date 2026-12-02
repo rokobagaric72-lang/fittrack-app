@@ -67,16 +67,16 @@ export function Chip({ label, selected, onPress, testID }: { label: string; sele
       onPress={onPress}
       testID={testID}
       style={{
-        minHeight: 40,
+        minHeight: 42,
         justifyContent: 'center',
         paddingHorizontal: spacing.md,
         borderRadius: radius.pill,
-        borderWidth: selected ? 2 : 1,
+        borderWidth: 1.5,
         borderColor: selected ? colors.primary : colors.border,
-        backgroundColor: selected ? colors.infoSurface : colors.surface,
+        backgroundColor: selected ? colors.primary : colors.surface,
       }}
     >
-      <Text variant="label" style={{ color: selected ? colors.primary : colors.text }}>
+      <Text variant="label" style={{ color: selected ? colors.onPrimary : colors.text }}>
         {label}
       </Text>
     </Pressable>

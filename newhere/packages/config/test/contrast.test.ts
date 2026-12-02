@@ -1,26 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, darkColors, lightColors, type ColorScheme } from '../src';
+import { areaColors, contrastRatio, darkColors, lightColors, onArea, palette, type ColorScheme } from '../src';
 
-/** Text pairs must reach WCAG AA (4.5:1). Large text / UI components at least 3:1. */
+/** Text pairs must reach WCAG AA (4.5:1). */
 const TEXT_PAIRS: [keyof ColorScheme, keyof ColorScheme][] = [
   ['text', 'background'],
   ['text', 'surface'],
   ['text', 'surfaceMuted'],
+  ['text', 'surfaceRaised'],
   ['textSecondary', 'background'],
   ['textSecondary', 'surface'],
   ['onPrimary', 'primary'],
   ['onAccent', 'accent'],
   ['onBrandSurface', 'brandSurface'],
+  ['onBrandSecondary', 'brandSurface'],
   ['accent', 'brandSurface'],
+  ['link', 'surface'],
+  ['link', 'background'],
   ['warningText', 'warningSurface'],
   ['warningText', 'surface'],
   ['errorText', 'errorSurface'],
   ['errorText', 'surface'],
   ['successText', 'successSurface'],
   ['successText', 'surface'],
-  ['primary', 'surface'],
-  ['primary', 'background'],
   ['info', 'infoSurface'],
+  ['text', 'tabBar'],
+  ['textSecondary', 'tabBar'],
 ];
 
 describe.each([
@@ -30,9 +34,17 @@ describe.each([
   it.each(TEXT_PAIRS)('%s on %s meets WCAG AA (4.5:1)', (fg, bg) => {
     expect(contrastRatio(colors[fg], colors[bg])).toBeGreaterThanOrEqual(4.5);
   });
-  it('border is distinguishable from surface for non-text UI only together with other cues', () => {
-    // Borders are decorative; state is never conveyed by border colour alone.
-    expect(contrastRatio(colors.border, colors.surface)).toBeGreaterThan(1.1);
+});
+
+describe('area colours', () => {
+  it.each(Object.entries(areaColors))('Midnight text on %s area meets WCAG AA', (_area, color) => {
+    expect(contrastRatio(onArea, color)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('secondary text on area surfaces (Midnight at 75% is approximated by #3A3950) stays readable', () => {
+    for (const color of Object.values(areaColors)) expect(contrastRatio('#3A3950', color)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('lime accent on midnight (brand dot, hero) is highly visible', () => {
+    expect(contrastRatio(palette.electricLime, palette.midnight)).toBeGreaterThan(10);
   });
 });
 

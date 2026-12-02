@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "NewHere.",
+    "name": "newhere.",
     "slug": "newhere",
     "scheme": "newhere",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#142C25",
+    "backgroundColor": "#19182D",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.newhere.mobile",
@@ -18,9 +18,8 @@
     "android": {
       "package": "app.newhere.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#142C25",
+        "backgroundColor": "#19182D",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -40,15 +39,15 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#142C25",
+          "backgroundColor": "#19182D",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160
+          "imageWidth": 220
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#236B50"
+          "color": "#19182D"
         }
       ]
     ],

@@ -1,11 +1,15 @@
+import { areaColors, palette } from '@newhere/config';
 import { ARTICLE_CATEGORIES, searchArticles, type ArticleCategory } from '@newhere/domain';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ExternalLink, Search } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { ExternalLink, MapPin, Search, X } from 'lucide-react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
+import { AreaIcon, AreaSpot } from '@/components/illustrations';
+import { ARTICLE_CATEGORY_VISUAL } from '@/components/illustrations/visuals';
 import { openOfficialUrl } from '@/components/SourceList';
-import { Banner, Button, Card, Chip, PressableCard, Screen, SectionHeader, Text } from '@/components/ui';
+import { Banner, Button, Card, PressableCard, PressScale, Screen, Text } from '@/components/ui';
 import { useArticles } from '@/hooks/useArticles';
 import { useLocalized } from '@/hooks/useLocalized';
 import { useAppStore } from '@/store/appStore';
@@ -17,12 +21,18 @@ export default function Explore() {
   const { t } = useTranslation();
   const { colors, spacing, radius, typography } = useTheme();
   const { l, lg, locale } = useLocalized();
-  const params = useLocalSearchParams<{ section?: string }>();
+  const reduce = useReducedMotion();
+  const params = useLocalSearchParams<{ section?: string; q?: string }>();
   const city = useAppStore((s) => s.profile?.location.city);
   const { articles } = useArticles();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(params.q ?? '');
   const [category, setCategory] = useState<ArticleCategory | null>(params.section === 'authorities' ? 'authorities' : null);
   const [linkError, setLinkError] = useState(false);
+
+  useEffect(() => {
+    if (params.q !== undefined) setQuery(params.q);
+    if (params.section === 'authorities') setCategory('authorities');
+  }, [params.q, params.section]);
 
   const results = useMemo(() => {
     const filtered = category ? articles.filter((a) => a.category === category) : articles;
@@ -31,25 +41,32 @@ export default function Explore() {
   const guides = results.filter((a) => a.kind === 'authority_guide');
   const library = results.filter((a) => a.kind === 'article');
   const usedCategories = ARTICLE_CATEGORIES.filter((c) => articles.some((a) => a.category === c));
+  const browsing = !query.trim() && !category;
 
   return (
     <Screen testID="explore-screen">
-      <Text variant="title" accessibilityRole="header">
-        {t('explore.title')}
-      </Text>
+      <View style={{ gap: spacing.xs }}>
+        <Text variant="display" accessibilityRole="header">
+          {t('explore.title')}
+        </Text>
+        <Text tone="secondary" style={{ fontSize: 17 }}>
+          {t('explore.subtitle')}
+        </Text>
+      </View>
+
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           gap: spacing.sm,
-          borderWidth: 1,
-          borderColor: colors.border,
-          borderRadius: radius.md,
-          paddingHorizontal: spacing.md,
+          borderRadius: radius.pill,
+          paddingHorizontal: spacing.lg,
           backgroundColor: colors.surface,
+          borderWidth: 2,
+          borderColor: query ? colors.text : colors.border,
         }}
       >
-        <Search size={20} color={colors.textSecondary} />
+        <Search size={22} color={colors.text} />
         <TextInput
           value={query}
           onChangeText={setQuery}
@@ -58,34 +75,132 @@ export default function Explore() {
           accessibilityLabel={t('common.search')}
           testID="explore-search"
           returnKeyType="search"
-          style={[typography.body, { flex: 1, minHeight: 52, color: colors.text }]}
+          style={[typography.body, { flex: 1, minHeight: 58, color: colors.text }]}
         />
+        {query ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} hitSlop={12} onPress={() => setQuery('')}>
+            <X size={20} color={colors.textSecondary} />
+          </Pressable>
+        ) : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
-        <Chip label={t('explore.all')} selected={category === null} onPress={() => setCategory(null)} />
-        {usedCategories.map((c) => (
-          <Chip key={c} label={t(`categories.${c}`)} selected={category === c} onPress={() => setCategory(c)} testID={`category-${c}`} />
-        ))}
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: spacing.sm, paddingRight: spacing.lg }}
+        style={{ marginHorizontal: -spacing.lg, paddingLeft: spacing.lg }}
+      >
+        {[null, ...usedCategories].map((c) => {
+          const selected = category === c;
+          const visual = c ? ARTICLE_CATEGORY_VISUAL[c] : null;
+          const Icon = visual?.icon;
+          return (
+            <PressScale
+              key={c ?? 'all'}
+              testID={c ? `category-${c}` : 'category-all'}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => setCategory(c)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                minHeight: 42,
+                paddingHorizontal: spacing.md,
+                borderRadius: radius.pill,
+                backgroundColor: selected ? (visual ? areaColors[visual.area] : colors.primary) : colors.surface,
+                borderWidth: 1.5,
+                borderColor: selected ? palette.midnight : colors.border,
+              }}
+            >
+              {Icon ? <Icon size={16} color={selected ? palette.midnight : colors.text} /> : null}
+              <Text variant="label" style={{ color: selected ? (visual ? palette.midnight : colors.onPrimary) : colors.text }}>
+                {c ? t(`categories.${c}`) : t('explore.all')}
+              </Text>
+            </PressScale>
+          );
+        })}
       </ScrollView>
 
-      {results.length === 0 ? <Text tone="secondary">{t('explore.noResults', { query })}</Text> : null}
-
-      {guides.length > 0 ? <SectionHeader title={t('explore.authorities')} /> : null}
-      {guides.map((a) => (
-        <PressableCard key={a.id} testID={`article-${a.id}`} onPress={() => router.push(`/article/${a.id}`)} style={{ gap: spacing.xs }}>
-          <Text variant="bodyStrong">{lg(a.title, a.germanTerm)}</Text>
-          <Text variant="caption" tone="secondary">
-            {l(a.summary)}
+      {browsing ? (
+        <>
+          <Text variant="heading" accessibilityRole="header">
+            {t('explore.browse')}
           </Text>
-        </PressableCard>
-      ))}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+            {usedCategories.map((c, i) => {
+              const visual = ARTICLE_CATEGORY_VISUAL[c];
+              const count = articles.filter((a) => a.category === c).length;
+              const wide = i === 0;
+              return (
+                <Animated.View
+                  key={c}
+                  entering={reduce ? undefined : FadeInDown.delay(i * 50).duration(320)}
+                  style={{ width: wide ? '100%' : '47%', flexGrow: 1 }}
+                >
+                  <PressableCard
+                    tone={visual.area}
+                    size="lg"
+                    testID={`browse-${c}`}
+                    onPress={() => setCategory(c)}
+                    style={{
+                      minHeight: wide ? 140 : 150,
+                      gap: spacing.sm,
+                      flexDirection: wide ? 'row' : 'column',
+                      alignItems: wide ? 'center' : 'flex-start',
+                    }}
+                  >
+                    <AreaSpot area={visual.area} icon={visual.icon} size={wide ? 84 : 56} variant={(i % 2) as 0 | 1} onColor />
+                    <View style={{ gap: 2, flex: wide ? 1 : undefined }}>
+                      <Text variant={wide ? 'heading' : 'cardTitle'} tone="onArea">
+                        {t(`categories.${c}`)}
+                      </Text>
+                      <Text variant="caption" tone="onAreaSecondary">
+                        {t('explore.guidesCount', { count })}
+                      </Text>
+                    </View>
+                  </PressableCard>
+                </Animated.View>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
 
-      {guides.length > 0 || category === 'authorities' ? (
-        <Card tone="muted" style={{ gap: spacing.sm }}>
-          <Text variant="bodyStrong">
-            {t('explore.localSearchTitle')}
-            {city ? ` · ${city}` : ''}
-          </Text>
+      {!browsing && results.length === 0 ? <Text tone="secondary">{t('explore.noResults', { query })}</Text> : null}
+
+      {!browsing && guides.length > 0 ? (
+        <Text variant="heading" accessibilityRole="header">
+          {t('explore.authorities')}
+        </Text>
+      ) : null}
+      {!browsing &&
+        guides.map((a) => (
+          <PressableCard
+            key={a.id}
+            testID={`article-${a.id}`}
+            onPress={() => router.push(`/article/${a.id}`)}
+            style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}
+          >
+            <AreaIcon area="bureaucracy" icon={ARTICLE_CATEGORY_VISUAL.authorities.icon} size={44} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="cardTitle">{lg(a.title, a.germanTerm)}</Text>
+              <Text variant="caption" tone="secondary" numberOfLines={2}>
+                {l(a.summary)}
+              </Text>
+            </View>
+          </PressableCard>
+        ))}
+
+      {!browsing && (guides.length > 0 || category === 'authorities') ? (
+        <Card tone="muted" size="lg" style={{ gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
+            <MapPin size={20} color={colors.text} />
+            <Text variant="cardTitle" style={{ flex: 1 }}>
+              {t('explore.localSearchTitle')}
+              {city ? ` · ${city}` : ''}
+            </Text>
+          </View>
           <Text variant="caption" tone="secondary">
             {t('explore.localSearchBody')}
           </Text>
@@ -101,15 +216,34 @@ export default function Explore() {
         </Card>
       ) : null}
 
-      {library.length > 0 ? <SectionHeader title={t('explore.library')} /> : null}
-      {library.map((a) => (
-        <PressableCard key={a.id} testID={`article-${a.id}`} onPress={() => router.push(`/article/${a.id}`)} style={{ gap: spacing.xs }}>
-          <Text variant="bodyStrong">{lg(a.title, a.germanTerm)}</Text>
-          <Text variant="caption" tone="secondary">
-            {l(a.summary)}
-          </Text>
-        </PressableCard>
-      ))}
+      {!browsing && library.length > 0 ? (
+        <Text variant="heading" accessibilityRole="header">
+          {t('explore.library')}
+        </Text>
+      ) : null}
+      {(browsing ? articles.filter((a) => a.kind === 'article') : library).map((a, i) => {
+        const visual = ARTICLE_CATEGORY_VISUAL[a.category];
+        return (
+          <PressableCard
+            key={a.id}
+            tone={i % 3 === 0 ? visual.area : 'surface'}
+            size="lg"
+            testID={`article-${a.id}`}
+            onPress={() => router.push(`/article/${a.id}`)}
+            style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}
+          >
+            <AreaIcon area={visual.area} icon={visual.icon} size={48} onColor={i % 3 === 0} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="cardTitle" tone={i % 3 === 0 ? 'onArea' : 'default'}>
+                {lg(a.title, a.germanTerm)}
+              </Text>
+              <Text variant="caption" tone={i % 3 === 0 ? 'onAreaSecondary' : 'secondary'} numberOfLines={2}>
+                {l(a.summary)}
+              </Text>
+            </View>
+          </PressableCard>
+        );
+      })}
     </Screen>
   );
 }
