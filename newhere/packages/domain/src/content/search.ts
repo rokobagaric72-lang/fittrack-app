@@ -18,12 +18,7 @@ export function withGermanTerm(text: LocalizedText, germanTerm: string | undefin
 }
 
 export function normalize(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/ß/g, 'ss')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .trim();
+  return value.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 }
 
 function haystack(article: Article, locale: ActiveLocale): string {
@@ -32,7 +27,11 @@ function haystack(article: Article, locale: ActiveLocale): string {
     localize(article.summary, locale),
     article.germanTerm ?? '',
     article.title.de,
-    ...article.sections.flatMap((s) => [localize(s.heading, locale), s.body ? localize(s.body, locale) : '', ...(s.bullets ?? []).map((b) => localize(b, locale))]),
+    ...article.sections.flatMap((s) => [
+      localize(s.heading, locale),
+      s.body ? localize(s.body, locale) : '',
+      ...(s.bullets ?? []).map((b) => localize(b, locale)),
+    ]),
   ];
   if (article.guide) parts.push(localize(article.guide.whatItDoes, locale), localize(article.guide.whenNeeded, locale));
   return normalize(parts.join(' \n '));
@@ -60,7 +59,10 @@ export type TrustLevel = 'verified' | 'unreviewed' | 'outdated';
  * How much the content can be trusted right now.
  * Only expert-reviewed, published, in-date content counts as "verified".
  */
-export function trustLevel(article: Pick<Article, 'status' | 'lastReviewedAt' | 'nextReviewAt' | 'validUntil'>, today: IsoDate): TrustLevel {
+export function trustLevel(
+  article: Pick<Article, 'status' | 'lastReviewedAt' | 'nextReviewAt' | 'validUntil'>,
+  today: IsoDate,
+): TrustLevel {
   if (article.status === 'needs_update') return 'outdated';
   if (article.validUntil && compareIsoDates(article.validUntil, today) < 0) return 'outdated';
   if (article.nextReviewAt && compareIsoDates(article.nextReviewAt, today) < 0) return 'outdated';

@@ -1,0 +1,7 @@
+node_modules
+dist
+.next
+.expo
+pnpm-lock.yaml
+supabase/seed/01_content.sql
+*.md

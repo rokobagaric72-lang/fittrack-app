@@ -22,7 +22,11 @@ describe('status transitions', () => {
 describe('sync merge', () => {
   const s = (id: string, status: 'completed' | 'in_progress', updatedAt: string) => ({ templateId: id, status, updatedAt });
   it('last write wins and newer local changes are pushed', () => {
-    const local = { a: s('a', 'completed', '2026-12-02T10:00:00Z'), b: s('b', 'in_progress', '2026-12-01T10:00:00Z'), c: s('c', 'completed', '2026-12-01T00:00:00Z') };
+    const local = {
+      a: s('a', 'completed', '2026-12-02T10:00:00Z'),
+      b: s('b', 'in_progress', '2026-12-01T10:00:00Z'),
+      c: s('c', 'completed', '2026-12-01T00:00:00Z'),
+    };
     const remote = { a: s('a', 'in_progress', '2026-12-01T10:00:00Z'), b: s('b', 'completed', '2026-12-02T10:00:00Z') };
     const { merged, toPush } = mergeTaskStates(local, remote);
     expect(merged.a?.status).toBe('completed');

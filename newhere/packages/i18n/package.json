@@ -10,7 +10,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "check:keys": "tsx scripts/check-keys.ts"
   },
   "dependencies": {
     "i18next": "^27.2.10"

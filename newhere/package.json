@@ -11,17 +11,25 @@
     "mobile": "pnpm --filter @newhere/mobile start",
     "admin": "pnpm --filter @newhere/admin dev",
     "typecheck": "pnpm -r --if-present typecheck",
-    "lint": "pnpm -r --if-present lint",
+    "lint": "eslint .",
     "test": "pnpm -r --if-present test",
     "test:db": "bash supabase/tests/run-local.sh",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:e2e": "pnpm --filter @newhere/mobile export:web && node tests/e2e/web-smoke.mjs",
+    "gen:seed": "pnpm --filter @newhere/domain gen:seed",
+    "check:i18n": "pnpm --filter @newhere/i18n check:keys",
+    "check:all": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:i18n"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   }
 }

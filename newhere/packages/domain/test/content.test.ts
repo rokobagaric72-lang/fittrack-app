@@ -10,7 +10,11 @@ describe('content integrity', () => {
   it('all referenced sources, articles and dependencies exist', () => {
     for (const task of TASK_CATALOG) {
       for (const id of task.sourceIds) expect(getSource(id), `${task.id} → ${id}`).toBeDefined();
-      for (const dep of task.dependsOn) expect(TASK_CATALOG.some((t) => t.id === dep), `${task.id} → ${dep}`).toBe(true);
+      for (const dep of task.dependsOn)
+        expect(
+          TASK_CATALOG.some((t) => t.id === dep),
+          `${task.id} → ${dep}`,
+        ).toBe(true);
       if (task.articleId) expect(getArticle(task.articleId), task.articleId).toBeDefined();
     }
     for (const article of ARTICLES) for (const id of article.sourceIds) expect(getSource(id), `${article.id} → ${id}`).toBeDefined();
@@ -60,7 +64,9 @@ describe('search & localisation', () => {
     expect(searchArticles(ARTICLES, '  ', 'de')).toHaveLength(ARTICLES.length);
   });
   it('shows the German original term next to translations', () => {
-    expect(withGermanTerm({ en: 'Register your address', de: 'Wohnsitz anmelden' }, 'Anmeldung', 'en')).toBe('Register your address (Anmeldung)');
+    expect(withGermanTerm({ en: 'Register your address', de: 'Wohnsitz anmelden' }, 'Anmeldung', 'en')).toBe(
+      'Register your address (Anmeldung)',
+    );
     expect(withGermanTerm({ en: 'Register your address', de: 'Wohnsitz anmelden' }, 'Anmeldung', 'de')).toBe('Wohnsitz anmelden');
   });
   it('content trust level', () => {

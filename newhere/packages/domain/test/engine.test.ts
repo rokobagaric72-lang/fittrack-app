@@ -30,15 +30,37 @@ describe('journey engine – determinism', () => {
 
 describe('journey engine – scenarios', () => {
   it('1. international non-EU student before arrival gets visa, blocked account and enrolment', () => {
-    const j = generateJourney(persona({ situation: 'planning', purpose: 'study', citizenship: 'third_country', hasVisa: 'no', hasResidencePermit: 'no' }), TODAY);
-    expect(ids(j)).toEqual(expect.arrayContaining(['check_entry_requirements', 'apply_visa', 'check_blocked_account', 'university_admission', 'complete_enrolment', 'register_address', 'apply_residence_permit', 'student_work_rules']));
+    const j = generateJourney(
+      persona({ situation: 'planning', purpose: 'study', citizenship: 'third_country', hasVisa: 'no', hasResidencePermit: 'no' }),
+      TODAY,
+    );
+    expect(ids(j)).toEqual(
+      expect.arrayContaining([
+        'check_entry_requirements',
+        'apply_visa',
+        'check_blocked_account',
+        'university_admission',
+        'complete_enrolment',
+        'register_address',
+        'apply_residence_permit',
+        'student_work_rules',
+      ]),
+    );
     expect(ids(j)).not.toContain('prepare_work_start');
     expect(task(j, 'apply_visa')?.applicability).toBe('applies');
   });
 
   it('2. student after moving in: before-arrival-only tasks hidden, registration deadline computed from move-in date', () => {
     const j = generateJourney(
-      persona({ situation: 'just_arrived', purpose: 'study', citizenship: 'third_country', hasVisa: 'yes', hasResidencePermit: 'no', dates: { actualEntry: '2026-09-20', moveIn: '2026-10-01' }, progress: { hasHousing: 'yes' } }),
+      persona({
+        situation: 'just_arrived',
+        purpose: 'study',
+        citizenship: 'third_country',
+        hasVisa: 'yes',
+        hasResidencePermit: 'no',
+        dates: { actualEntry: '2026-09-20', moveIn: '2026-10-01' },
+        progress: { hasHousing: 'yes' },
+      }),
       TODAY,
     );
     expect(ids(j)).not.toContain('check_entry_requirements');
@@ -55,7 +77,16 @@ describe('journey engine – scenarios', () => {
   });
 
   it('3. EU worker with contract: no visa/residence tasks, work start prepared', () => {
-    const j = generateJourney(persona({ situation: 'just_arrived', purpose: 'work', citizenship: 'eu_eea_ch', progress: { hasAdmissionOrContract: 'yes' }, dates: { workStart: '2027-01-04' } }), TODAY);
+    const j = generateJourney(
+      persona({
+        situation: 'just_arrived',
+        purpose: 'work',
+        citizenship: 'eu_eea_ch',
+        progress: { hasAdmissionOrContract: 'yes' },
+        dates: { workStart: '2027-01-04' },
+      }),
+      TODAY,
+    );
     expect(ids(j)).not.toEqual(expect.arrayContaining(['apply_residence_permit']));
     expect(ids(j)).not.toContain('apply_residence_permit');
     expect(ids(j)).not.toContain('clarify_residence_status');
@@ -64,14 +95,35 @@ describe('journey engine – scenarios', () => {
   });
 
   it('4. non-EU skilled worker gets residence permit task with recommended (not legal) deadline', () => {
-    const j = generateJourney(persona({ situation: 'just_arrived', purpose: 'work', citizenship: 'third_country', hasVisa: 'yes', hasResidencePermit: 'no', dates: { permitExpiry: '2027-03-01' } }), TODAY);
+    const j = generateJourney(
+      persona({
+        situation: 'just_arrived',
+        purpose: 'work',
+        citizenship: 'third_country',
+        hasVisa: 'yes',
+        hasResidencePermit: 'no',
+        dates: { permitExpiry: '2027-03-01' },
+      }),
+      TODAY,
+    );
     expect(task(j, 'apply_residence_permit')?.deadline).toMatchObject({ status: 'computed', kind: 'recommended', dueDate: '2027-01-04' });
     expect(ids(j)).toContain('learn_long_term_options');
   });
 
   it('5. family with school-age child gets school, daycare and child benefit tasks', () => {
-    const j = generateJourney(persona({ situation: 'just_arrived', purpose: 'family_reunion', citizenship: 'third_country', hasResidencePermit: 'yes', progress: { hasChildren: 'yes' } }), TODAY);
-    expect(ids(j)).toEqual(expect.arrayContaining(['register_child_school', 'look_into_daycare', 'check_child_benefit', 'extend_residence_permit']));
+    const j = generateJourney(
+      persona({
+        situation: 'just_arrived',
+        purpose: 'family_reunion',
+        citizenship: 'third_country',
+        hasResidencePermit: 'yes',
+        progress: { hasChildren: 'yes' },
+      }),
+      TODAY,
+    );
+    expect(ids(j)).toEqual(
+      expect.arrayContaining(['register_child_school', 'look_into_daycare', 'check_child_benefit', 'extend_residence_permit']),
+    );
   });
 
   it('family tasks are not pushed when children status is unknown', () => {
@@ -80,7 +132,10 @@ describe('journey engine – scenarios', () => {
   });
 
   it('6. unknown residence status: tasks marked as needing verification, counselling suggested', () => {
-    const j = generateJourney(persona({ situation: 'just_arrived', purpose: 'work', citizenship: 'unknown', hasResidencePermit: 'unknown' }), TODAY);
+    const j = generateJourney(
+      persona({ situation: 'just_arrived', purpose: 'work', citizenship: 'unknown', hasResidencePermit: 'unknown' }),
+      TODAY,
+    );
     expect(task(j, 'clarify_residence_status')?.applicability).toBe('applies');
     const permit = task(j, 'apply_residence_permit');
     expect(permit?.applicability).toBe('needs_verification');
@@ -89,14 +144,19 @@ describe('journey engine – scenarios', () => {
   });
 
   it('progress answers mark tasks as completed', () => {
-    const j = generateJourney(persona({ situation: 'living', progress: { registeredAddress: 'yes', hasBankAccount: 'yes', hasHealthInsurance: 'yes' } }), TODAY);
+    const j = generateJourney(
+      persona({ situation: 'living', progress: { registeredAddress: 'yes', hasBankAccount: 'yes', hasHealthInsurance: 'yes' } }),
+      TODAY,
+    );
     expect(task(j, 'register_address')?.initialStatus).toBe('completed');
     expect(task(j, 'open_bank_account')?.initialStatus).toBe('completed');
     expect(task(j, 'arrange_health_insurance')?.initialStatus).toBe('completed');
   });
 
   it('respects state-limited scope', () => {
-    const catalog: TaskTemplate[] = [{ ...TASK_CATALOG[0]!, id: 'by_only', appliesWhen: when.always, dependsOn: [], scope: { country: 'DE', states: ['BY'] } }];
+    const catalog: TaskTemplate[] = [
+      { ...TASK_CATALOG[0]!, id: 'by_only', appliesWhen: when.always, dependsOn: [], scope: { country: 'DE', states: ['BY'] } },
+    ];
     const p = persona({ situation: 'planning' });
     expect(generateJourney({ ...p, location: { country: 'DE', state: 'HE' } }, TODAY, catalog).tasks).toHaveLength(0);
     expect(generateJourney({ ...p, location: { country: 'DE', state: 'BY' } }, TODAY, catalog).tasks[0]?.applicability).toBe('applies');
@@ -105,7 +165,13 @@ describe('journey engine – scenarios', () => {
 });
 
 describe('task views, progress and next best action', () => {
-  const p = persona({ situation: 'just_arrived', purpose: 'study', citizenship: 'eu_eea_ch', dates: { moveIn: '2026-11-25' }, progress: { hasHousing: 'yes' } });
+  const p = persona({
+    situation: 'just_arrived',
+    purpose: 'study',
+    citizenship: 'eu_eea_ch',
+    dates: { moveIn: '2026-11-25' },
+    progress: { hasHousing: 'yes' },
+  });
   const j = generateJourney(p, TODAY);
 
   it('blocks tasks whose dependencies are open', () => {
@@ -114,7 +180,11 @@ describe('task views, progress and next best action', () => {
   });
 
   it('unblocks after the dependency is completed and flags due-soon deadlines', () => {
-    const views = deriveTaskViews(j, { get_landlord_confirmation: { templateId: 'get_landlord_confirmation', status: 'completed', updatedAt: '2026-12-01T10:00:00Z' } }, TODAY);
+    const views = deriveTaskViews(
+      j,
+      { get_landlord_confirmation: { templateId: 'get_landlord_confirmation', status: 'completed', updatedAt: '2026-12-01T10:00:00Z' } },
+      TODAY,
+    );
     const reg = views.find((v) => v.templateId === 'register_address')!;
     expect(reg.blockedBy).toEqual([]);
     expect(reg.daysUntilDue).toBe(7);
@@ -128,18 +198,26 @@ describe('task views, progress and next best action', () => {
   });
 
   it('next best action skips waiting and completed tasks', () => {
-    const views = deriveTaskViews(j, {
-      get_landlord_confirmation: { templateId: 'get_landlord_confirmation', status: 'completed', updatedAt: 'x' },
-      register_address: { templateId: 'register_address', status: 'waiting_appointment', updatedAt: 'x' },
-    }, TODAY);
+    const views = deriveTaskViews(
+      j,
+      {
+        get_landlord_confirmation: { templateId: 'get_landlord_confirmation', status: 'completed', updatedAt: 'x' },
+        register_address: { templateId: 'register_address', status: 'waiting_appointment', updatedAt: 'x' },
+      },
+      TODAY,
+    );
     expect(nextBestAction(views)?.templateId).not.toBe('register_address');
   });
 
   it('computes progress excluding not-applicable tasks', () => {
-    const views = deriveTaskViews(j, {
-      save_emergency_numbers: { templateId: 'save_emergency_numbers', status: 'completed', updatedAt: 'x' },
-      get_phone_number: { templateId: 'get_phone_number', status: 'not_applicable', updatedAt: 'x' },
-    }, TODAY);
+    const views = deriveTaskViews(
+      j,
+      {
+        save_emergency_numbers: { templateId: 'save_emergency_numbers', status: 'completed', updatedAt: 'x' },
+        get_phone_number: { templateId: 'get_phone_number', status: 'not_applicable', updatedAt: 'x' },
+      },
+      TODAY,
+    );
     const progress = computeProgress(views);
     expect(progress.total).toBe(views.length - 1);
     expect(progress.completed).toBe(2); // emergency numbers + housing (from onboarding)

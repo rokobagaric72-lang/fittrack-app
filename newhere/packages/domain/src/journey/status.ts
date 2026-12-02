@@ -17,13 +17,7 @@ export class InvalidTransitionError extends Error {
   }
 }
 
-export function transition(
-  templateId: string,
-  from: TaskStatus,
-  to: TaskStatus,
-  now: Date,
-  note?: string,
-): UserTaskState {
+export function transition(templateId: string, from: TaskStatus, to: TaskStatus, now: Date, note?: string): UserTaskState {
   if (!canTransition(from, to)) throw new InvalidTransitionError(from, to);
   return { templateId, status: to, updatedAt: now.toISOString(), ...(note ? { note } : {}) };
 }

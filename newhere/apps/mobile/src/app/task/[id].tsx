@@ -1,0 +1,224 @@
+import { getArticle, getTaskTemplate, USER_SETTABLE_STATUSES, type TaskStatus } from '@newhere/domain';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { BellPlus, BookOpen, Building2, CheckCircle2, Clock, HelpCircle, ListChecks } from 'lucide-react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
+import Animated, { useReducedMotion, ZoomIn } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
+import { DeadlineDetails } from '@/components/DeadlineInfo';
+import { SourceList } from '@/components/SourceList';
+import {
+  Badge,
+  Banner,
+  BottomSheet,
+  Button,
+  Card,
+  EmptyState,
+  ListRow,
+  OptionCard,
+  Screen,
+  StatusPill,
+  Text,
+  useToast,
+} from '@/components/ui';
+import { useJourney } from '@/hooks/useJourney';
+import { useLocalized } from '@/hooks/useLocalized';
+import { useAppStore } from '@/store/appStore';
+import { useTheme } from '@/theme/ThemeProvider';
+
+export default function TaskDetail() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { t } = useTranslation();
+  const { colors, spacing } = useTheme();
+  const { l, lg } = useLocalized();
+  const toast = useToast();
+  const reduceMotion = useReducedMotion();
+  const journey = useJourney();
+  const setTaskStatus = useAppStore((s) => s.setTaskStatus);
+  const [sheet, setSheet] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
+  const [sourceError, setSourceError] = useState(false);
+
+  const template = id ? getTaskTemplate(id) : undefined;
+  const view = journey?.views.find((v) => v.templateId === id);
+
+  if (!template) {
+    return (
+      <Screen edges={[]}>
+        <EmptyState icon={HelpCircle} title={t('task.notFound')} />
+      </Screen>
+    );
+  }
+
+  const status: TaskStatus = view?.status ?? 'not_started';
+  const changeStatus = (to: TaskStatus) => {
+    if (to === status) return;
+    setTaskStatus(template.id, status, to);
+    setSheet(false);
+    if (to === 'completed') {
+      setCelebrate(true);
+      toast(t('task.completedToast'));
+      setTimeout(() => setCelebrate(false), 1500);
+    }
+  };
+  const article = template.articleId ? getArticle(template.articleId) : undefined;
+  const hours = template.estimatedMinutes >= 120;
+
+  return (
+    <Screen
+      edges={[]}
+      testID="task-detail"
+      footer={
+        <>
+          {status !== 'completed' ? (
+            <Button label={t('task.markDone')} icon={CheckCircle2} onPress={() => changeStatus('completed')} testID="task-mark-done" />
+          ) : null}
+          <Button label={t('task.changeStatus')} variant="secondary" onPress={() => setSheet(true)} testID="task-change-status" />
+        </>
+      }
+    >
+      <Stack.Screen options={{ title: t(`phases.${view?.phase ?? template.phase}`) }} />
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="title" accessibilityRole="header" testID="task-title">
+          {lg(template.title, template.germanTerm)}
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, alignItems: 'center' }}>
+          <StatusPill status={status} />
+          <Badge label={t(`priority.${template.priority}`)} tone="info" />
+          <Badge
+            label={
+              hours
+                ? t('common.hours', { count: Math.round(template.estimatedMinutes / 60) })
+                : t('common.minutes', { count: template.estimatedMinutes })
+            }
+            icon={Clock}
+          />
+          {celebrate ? (
+            <Animated.View entering={reduceMotion ? undefined : ZoomIn.springify()}>
+              <CheckCircle2 size={28} color={colors.success} accessibilityLabel={t('status.completed')} />
+            </Animated.View>
+          ) : null}
+        </View>
+      </View>
+
+      {view?.applicability === 'needs_verification' ? (
+        <Card tone="warning" style={{ gap: spacing.sm }}>
+          <Text tone="warning">{t('journey.needsVerificationHint')}</Text>
+          {view.verificationFields.length > 0 ? (
+            <Text variant="caption" tone="warning">
+              {t('task.verificationFields', {
+                fields: view.verificationFields.map((f) => t(`fields.${f.replace('progress.', '')}`)).join(', '),
+              })}
+            </Text>
+          ) : null}
+          <Button
+            label={t('task.answerQuestions')}
+            variant="secondary"
+            compact
+            fullWidth={false}
+            onPress={() => router.push('/onboarding?step=residence')}
+          />
+        </Card>
+      ) : null}
+
+      <Card style={{ gap: spacing.sm }}>
+        <Text variant="heading">{t('task.about')}</Text>
+        <Text>{l(template.description)}</Text>
+        {template.authority ? (
+          <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
+            <Building2 size={18} color={colors.primary} />
+            <Text variant="label">
+              {t('task.where')}: {t(`authorities.${template.authority}`)}
+            </Text>
+          </View>
+        ) : null}
+      </Card>
+
+      {view?.deadline ? (
+        <Card style={{ gap: spacing.sm }} testID="task-deadline">
+          <Text variant="heading">{t('task.deadline')}</Text>
+          <DeadlineDetails view={view} onAddDate={() => router.push('/onboarding?step=dates')} />
+          {view.deadline.status === 'computed' && status !== 'completed' ? (
+            <Button
+              label={t('task.setReminder')}
+              icon={BellPlus}
+              variant="secondary"
+              compact
+              fullWidth={false}
+              testID="task-set-reminder"
+              onPress={() =>
+                router.push(
+                  `/reminders/new?taskId=${template.id}&date=${view.deadline?.status === 'computed' ? view.deadline.dueDate : ''}&kind=${view.deadline?.kind}`,
+                )
+              }
+            />
+          ) : null}
+        </Card>
+      ) : null}
+
+      <Card style={{ gap: spacing.sm }}>
+        <Text variant="heading">{t('task.steps')}</Text>
+        {template.steps.map((s, i) => (
+          <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <Text variant="bodyStrong" tone="primary">
+              {i + 1}.
+            </Text>
+            <Text style={{ flex: 1 }}>{l(s)}</Text>
+          </View>
+        ))}
+      </Card>
+
+      <Card style={{ gap: spacing.sm }}>
+        <Text variant="heading">{t('task.documents')}</Text>
+        {template.requiredDocuments.length === 0 ? <Text tone="secondary">{t('task.noDocuments')}</Text> : null}
+        {template.requiredDocuments.map((d, i) => (
+          <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <ListChecks size={18} color={colors.primary} style={{ marginTop: 3 }} />
+            <Text style={{ flex: 1 }}>{l(d)}</Text>
+          </View>
+        ))}
+      </Card>
+
+      {view && view.dependsOn.length > 0 ? (
+        <Card style={{ gap: spacing.xs }}>
+          <Text variant="heading">{t('task.dependsOn')}</Text>
+          {view.dependsOn.map((dep) => {
+            const d = getTaskTemplate(dep);
+            const depView = journey?.views.find((v) => v.templateId === dep);
+            return d ? (
+              <ListRow
+                key={dep}
+                title={l(d.title)}
+                right={depView ? <StatusPill status={depView.status} /> : undefined}
+                onPress={() => router.push(`/task/${dep}`)}
+              />
+            ) : null;
+          })}
+        </Card>
+      ) : null}
+
+      {article ? (
+        <Button label={t('task.relatedGuide')} icon={BookOpen} variant="secondary" onPress={() => router.push(`/article/${article.id}`)} />
+      ) : null}
+
+      <Card style={{ gap: spacing.sm }}>
+        <Text variant="heading">{t('task.sources')}</Text>
+        <SourceList sourceIds={template.sourceIds} onError={() => setSourceError(true)} />
+        {sourceError ? <Banner tone="error" text={t('errors.sourceUnavailable')} /> : null}
+      </Card>
+      <Banner tone="warning" text={t('task.reviewNotice')} />
+
+      <BottomSheet visible={sheet} title={t('task.changeStatus')} onClose={() => setSheet(false)}>
+        {USER_SETTABLE_STATUSES.map((s) => (
+          <OptionCard
+            key={s}
+            label={t(`status.${s}`)}
+            selected={status === s}
+            onPress={() => changeStatus(s)}
+            testID={`status-option-${s}`}
+          />
+        ))}
+      </BottomSheet>
+    </Screen>
+  );
+}

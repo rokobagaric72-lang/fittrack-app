@@ -44,7 +44,10 @@ for (const a of ARTICLES) {
       ...(a.guide
         ? {
             guide: Object.fromEntries(
-              Object.entries(a.guide).map(([k, v]) => [k, typeof v === 'string' ? v : Array.isArray(v) ? v.map((x) => x[locale]) : v[locale]]),
+              Object.entries(a.guide).map(([k, v]) => [
+                k,
+                typeof v === 'string' ? v : Array.isArray(v) ? v.map((x) => x[locale]) : v[locale],
+              ]),
             ),
           }
         : {}),

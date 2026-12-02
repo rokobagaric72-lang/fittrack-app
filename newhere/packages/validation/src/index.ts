@@ -23,8 +23,14 @@ import { z } from 'zod';
 export const isoDateSchema = z.string().refine(isValidIsoDate, { message: 'errors.invalidDate' });
 const triState = z.enum(['yes', 'no', 'unknown']);
 
-const datesShape = Object.fromEntries(DATE_ANCHORS.map((a) => [a, isoDateSchema.optional()])) as Record<DateAnchor, z.ZodOptional<typeof isoDateSchema>>;
-const progressShape = Object.fromEntries(PROGRESS_KEYS.map((k) => [k, triState.optional()])) as Record<ProgressKey, z.ZodOptional<typeof triState>>;
+const datesShape = Object.fromEntries(DATE_ANCHORS.map((a) => [a, isoDateSchema.optional()])) as Record<
+  DateAnchor,
+  z.ZodOptional<typeof isoDateSchema>
+>;
+const progressShape = Object.fromEntries(PROGRESS_KEYS.map((k) => [k, triState.optional()])) as Record<
+  ProgressKey,
+  z.ZodOptional<typeof triState>
+>;
 
 export const onboardingProfileSchema = z
   .object({

@@ -1,0 +1,29 @@
+# Known issues & limitations
+
+## Verification gaps
+- **No physical device / simulator run yet.** Verified: TypeScript, ESLint, unit tests, DB tests,
+  Metro web bundle and a Playwright E2E test of the web build. iOS/Android must be tested in
+  Expo Go / a development build before user tests.
+- **Not tested against a hosted Supabase project.** Auth e-mails, deep-link callback, sync and
+  account deletion RPC are implemented; the SQL is tested on PostgreSQL 16 with a shim.
+- `expo-doctor` could not run in the build environment (no access to api.expo.dev); run it locally.
+
+## Content
+- All tasks, guides and sources are **drafts** (not expert-reviewed); every source has
+  `last_checked_at = null`. Shown in the app as “Editorial draft”.
+- No local office data (addresses, hours) by design; users are sent to the official portal.
+
+## Product / technical
+- Web build is a development preview; it stores data in unencrypted `localStorage` and does not
+  schedule notifications.
+- Reminders scheduled before a time-zone change keep their absolute time (OS behaviour);
+  re-saving a reminder reschedules it. Notifications are not re-created on a new device after sync
+  (reminders sync, scheduled notifications are device-local) – reopen and save to reschedule.
+- Sync conflict resolution is last-write-wins per task/reminder based on device clocks.
+- No explicit network-status indicator; offline is handled by the offline-first design and the sync-error banner.
+- Social login, magic links and MFA are not enabled (prepared via feature flag / Supabase settings).
+- RTL languages are prepared (`isRtl`, `I18nManager`) but no RTL translation exists yet; switching to an
+  RTL language will require an app reload.
+- Admin dashboard: no automated UI tests; client-side rendering only; article body is edited as JSON.
+- No analytics yet (intentionally); privacy-friendly aggregated metrics are a later task.
+- No pgvector / embeddings yet (Phase 2).

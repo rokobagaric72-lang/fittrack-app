@@ -11,6 +11,7 @@ const TEXT_PAIRS: [keyof ColorScheme, keyof ColorScheme][] = [
   ['onPrimary', 'primary'],
   ['onAccent', 'accent'],
   ['onBrandSurface', 'brandSurface'],
+  ['accent', 'brandSurface'],
   ['warningText', 'warningSurface'],
   ['warningText', 'surface'],
   ['errorText', 'errorSurface'],

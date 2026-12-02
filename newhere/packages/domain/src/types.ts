@@ -39,33 +39,13 @@ export type Purpose = (typeof PURPOSES)[number];
 export const CITIZENSHIP = ['eu_eea_ch', 'third_country', 'unknown'] as const;
 export type Citizenship = (typeof CITIZENSHIP)[number];
 
-export const GOALS = [
-  'bureaucracy',
-  'housing',
-  'study',
-  'work',
-  'german',
-  'friends',
-  'family',
-  'finances',
-  'everyday_life',
-] as const;
+export const GOALS = ['bureaucracy', 'housing', 'study', 'work', 'german', 'friends', 'family', 'finances', 'everyday_life'] as const;
 export type Goal = (typeof GOALS)[number];
 
-export const GERMAN_STATES = [
-  'BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH',
-] as const;
+export const GERMAN_STATES = ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW', 'RP', 'SL', 'SN', 'ST', 'SH', 'TH'] as const;
 export type GermanState = (typeof GERMAN_STATES)[number];
 
-export const DATE_ANCHORS = [
-  'plannedEntry',
-  'actualEntry',
-  'moveIn',
-  'studyStart',
-  'workStart',
-  'trainingStart',
-  'permitExpiry',
-] as const;
+export const DATE_ANCHORS = ['plannedEntry', 'actualEntry', 'moveIn', 'studyStart', 'workStart', 'trainingStart', 'permitExpiry'] as const;
 export type DateAnchor = (typeof DATE_ANCHORS)[number];
 
 export const PROGRESS_KEYS = [

@@ -3,15 +3,7 @@ import type { IsoDate, OnboardingProfile, Phase, Priority, TaskStatus } from '..
 import { PHASES } from '../types';
 import { TASK_CATALOG } from './catalog';
 import { evaluate, readField, type ProfileField } from './conditions';
-import type {
-  ComputedDeadline,
-  Journey,
-  JourneyTask,
-  TaskTemplate,
-  TaskView,
-  Urgency,
-  UserTaskState,
-} from './model';
+import type { ComputedDeadline, Journey, JourneyTask, TaskTemplate, TaskView, Urgency, UserTaskState } from './model';
 
 /**
  * The Journey Engine.
@@ -59,11 +51,7 @@ function isCompletedByAnswers(template: TaskTemplate, profile: OnboardingProfile
   return false;
 }
 
-export function generateJourney(
-  profile: OnboardingProfile,
-  today: IsoDate,
-  catalog: readonly TaskTemplate[] = TASK_CATALOG,
-): Journey {
+export function generateJourney(profile: OnboardingProfile, today: IsoDate, catalog: readonly TaskTemplate[] = TASK_CATALOG): Journey {
   const tasks: JourneyTask[] = [];
 
   for (const template of catalog) {
@@ -118,11 +106,7 @@ function urgencyOf(status: TaskStatus, daysUntilDue: number | null): Urgency {
   return 'upcoming';
 }
 
-export function deriveTaskViews(
-  journey: Journey,
-  states: Readonly<Record<string, UserTaskState | undefined>>,
-  today: IsoDate,
-): TaskView[] {
+export function deriveTaskViews(journey: Journey, states: Readonly<Record<string, UserTaskState | undefined>>, today: IsoDate): TaskView[] {
   const statusOf = (task: JourneyTask): TaskStatus => states[task.templateId]?.status ?? task.initialStatus;
   const statusById = new Map(journey.tasks.map((t) => [t.templateId, statusOf(t)]));
 

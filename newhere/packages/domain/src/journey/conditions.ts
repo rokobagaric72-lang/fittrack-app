@@ -9,13 +9,7 @@ import type { DateAnchor, Goal, OnboardingProfile, ProgressKey } from '../types'
  * Tasks whose applicability is "unknown" are shown as "needs verification"
  * instead of being silently dropped or wrongly asserted.
  */
-export type ProfileField =
-  | 'situation'
-  | 'purpose'
-  | 'citizenship'
-  | 'hasVisa'
-  | 'hasResidencePermit'
-  | `progress.${ProgressKey}`;
+export type ProfileField = 'situation' | 'purpose' | 'citizenship' | 'hasVisa' | 'hasResidencePermit' | `progress.${ProgressKey}`;
 
 export type UnknownPolicy = 'unknown' | 'yes' | 'no';
 

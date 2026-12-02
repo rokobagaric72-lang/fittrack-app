@@ -16,7 +16,11 @@ describe('translations', () => {
   it('interpolation placeholders match between languages', () => {
     const placeholders = (s: string) => (s.match(/{{\w+}}/g) ?? []).sort();
     const flat = (obj: object, prefix = ''): Record<string, string> =>
-      Object.fromEntries(Object.entries(obj).flatMap(([k, v]) => (typeof v === 'object' ? Object.entries(flat(v, `${prefix}${k}.`)) : [[`${prefix}${k}`, v as string]])));
+      Object.fromEntries(
+        Object.entries(obj).flatMap(([k, v]) =>
+          typeof v === 'object' ? Object.entries(flat(v, `${prefix}${k}.`)) : [[`${prefix}${k}`, v as string]],
+        ),
+      );
     const fe = flat(en);
     const fd = flat(de);
     for (const key of Object.keys(fe)) expect(placeholders(fd[key]!), key).toEqual(placeholders(fe[key]!));
