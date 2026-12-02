@@ -1,7 +1,7 @@
 import { palette } from '@newhere/config';
-import { getTaskTemplate, PHASES } from '@newhere/domain';
+import { expiryStatus, getTaskTemplate, localIsoDate, PHASES } from '@newhere/domain';
 import { router } from 'expo-router';
-import { ArrowRight, ArrowUpRight, Bell, BellRing, BookOpen, Landmark, PhoneCall, ScanLine, Users } from 'lucide-react-native';
+import { ArrowRight, ArrowUpRight, Bell, BellRing, BookOpen, FileText, Landmark, Mail, PhoneCall, Users } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
@@ -39,6 +39,8 @@ export default function Home() {
   const syncError = useAppStore((s) => s.syncError);
   const sessionMode = useAppStore((s) => s.sessionMode);
   const { articles } = useArticles();
+  const documents = useAppStore((s) => s.documents);
+  const expiringDocs = documents.filter((d) => ['expired', 'expiring_soon'].includes(expiryStatus(d, localIsoDate(new Date())))).length;
 
   const arrived = profile?.situation === 'just_arrived' || profile?.situation === 'living';
   const nextTemplate = journey?.next ? getTaskTemplate(journey.next.templateId) : undefined;
@@ -324,41 +326,58 @@ export default function Home() {
         ))}
       </View>
 
-      {/* Planned features – visible, labelled and not interactive */}
+      {/* Letter helper + documents (real), community (planned, not interactive) */}
       <View style={{ flexDirection: 'row', gap: spacing.md }}>
-        <Card
-          tone="community"
+        <PressableCard
+          tone="bureaucracy"
           size="lg"
-          style={{ flex: 1, gap: spacing.sm }}
-          accessible
-          accessibilityLabel={`${t('home.communityTitle')} – ${t('common.comingLater')}`}
-          testID="qa-community"
+          testID="home-letters"
+          onPress={() => router.push('/letters')}
+          style={{ flex: 1, gap: spacing.sm, minHeight: 168 }}
         >
-          <AreaIcon area="community" icon={Users} size={40} onColor />
+          <AreaIcon area="bureaucracy" icon={Mail} size={40} onColor />
+          <Text variant="cardTitle" tone="onArea">
+            {t('home.letterTitle')}
+          </Text>
+          <Text variant="caption" tone="onAreaSecondary">
+            {t('home.letterBody')}
+          </Text>
+        </PressableCard>
+        <PressableCard
+          tone="housing"
+          size="lg"
+          testID="home-documents"
+          onPress={() => router.push('/documents')}
+          style={{ flex: 1, gap: spacing.sm, minHeight: 168 }}
+        >
+          <AreaIcon area="housing" icon={FileText} size={40} onColor />
+          <Text variant="cardTitle" tone="onArea">
+            {t('home.documentsTitle')}
+          </Text>
+          <Text variant="caption" tone="onAreaSecondary">
+            {expiringDocs > 0 ? t('home.expiringDocs', { count: expiringDocs }) : t('home.documentsBody')}
+          </Text>
+        </PressableCard>
+      </View>
+      <Card
+        tone="community"
+        size="lg"
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
+        accessible
+        accessibilityLabel={`${t('home.communityTitle')} – ${t('common.comingLater')}`}
+        testID="qa-community"
+      >
+        <AreaIcon area="community" icon={Users} size={40} onColor />
+        <View style={{ flex: 1, gap: 2 }}>
           <Text variant="cardTitle" tone="onArea">
             {t('home.communityTitle')}
           </Text>
           <Text variant="caption" tone="onAreaSecondary">
             {t('home.communityBody')}
           </Text>
-          <Badge label={t('common.planned')} />
-        </Card>
-        <Card
-          tone="muted"
-          size="lg"
-          style={{ flex: 1, gap: spacing.sm }}
-          accessible
-          accessibilityLabel={`${t('home.qaScanLetter')} – ${t('common.comingLater')}`}
-          testID="qa-qaScanLetter"
-        >
-          <AreaIcon area="ai" icon={ScanLine} size={40} />
-          <Text variant="cardTitle">{t('home.qaScanLetter')}</Text>
-          <Text variant="caption" tone="secondary">
-            {t('home.scanBody')}
-          </Text>
-          <Badge label={t('common.planned')} />
-        </Card>
-      </View>
+        </View>
+        <Badge label={t('common.planned')} />
+      </Card>
 
       {/* Discover */}
       <Text variant="heading" accessibilityRole="header">

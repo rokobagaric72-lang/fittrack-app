@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | Unit | Vitest | `pnpm test` | journey engine & conditions, deadlines (DST, year change), reminders, status transitions, sync merge, content integrity (sources, dependencies acyclic, EN+DE complete), search, trust level, validation schemas, i18n parity/plurals/formatting, WCAG contrast |
 | i18n | tsx script | `pnpm check:i18n` | every static key used in the app exists |
-| Database | psql + local PostgreSQL | `pnpm test:db` | migrations + seed apply cleanly; 56 RLS / workflow assertions |
+| Database | psql + local PostgreSQL | `pnpm test:db` | migrations + seed apply cleanly; 64 RLS / workflow assertions |
 | E2E (web) | Playwright | `pnpm test:e2e` | splash → welcome → intro → onboarding → journey → task completion → persistence after reload → home → planned features disabled → search & guide → language switch → emergency page |
 | Types / lint | tsc, ESLint | `pnpm typecheck`, `pnpm lint` | strict TypeScript everywhere |
 

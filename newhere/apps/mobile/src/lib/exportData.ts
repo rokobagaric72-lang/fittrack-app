@@ -13,6 +13,8 @@ export function localExport() {
     consent_personalization: s.consentPersonalization,
     tasks: Object.values(s.taskStates),
     reminders: s.reminders.map(({ notificationIds: _n, ...r }) => r),
+    documents: s.documents,
+    document_checks: s.documentChecks,
   };
 }
 

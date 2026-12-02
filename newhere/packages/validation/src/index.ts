@@ -1,8 +1,8 @@
 import {
-  ACTIVE_LOCALES,
   CITIZENSHIP,
   DATE_ANCHORS,
   DEADLINE_KINDS,
+  DOCUMENT_TYPES,
   GERMAN_STATES,
   GOALS,
   isValidIsoDate,
@@ -10,6 +10,7 @@ import {
   PURPOSES,
   SITUATIONS,
   TASK_STATUSES,
+  UI_LOCALES,
   type DateAnchor,
   type OnboardingProfile,
   type ProgressKey,
@@ -34,7 +35,7 @@ const progressShape = Object.fromEntries(PROGRESS_KEYS.map((k) => [k, triState.o
 
 export const onboardingProfileSchema = z
   .object({
-    locale: z.enum(ACTIVE_LOCALES),
+    locale: z.enum(UI_LOCALES),
     situation: z.enum(SITUATIONS),
     purpose: z.enum(PURPOSES),
     citizenship: z.enum(CITIZENSHIP),
@@ -102,3 +103,10 @@ export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type ReminderInput = z.infer<typeof reminderSchema>;
 export { z };
+
+export const personalDocumentSchema = z.object({
+  type: z.enum(DOCUMENT_TYPES),
+  label: z.string().trim().max(60).optional(),
+  expiryDate: isoDateSchema.optional(),
+});
+export type PersonalDocumentInput = z.infer<typeof personalDocumentSchema>;

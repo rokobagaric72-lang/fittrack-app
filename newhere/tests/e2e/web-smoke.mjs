@@ -107,6 +107,13 @@ try {
   const deadlineText = await tid('task-deadline').innerText();
   if (!/Legal deadline/.test(deadlineText) || !/days? left/.test(deadlineText)) throw new Error(`deadline not computed: ${deadlineText}`);
   ok('legal registration deadline is computed from the move-in date');
+  await tid('task-local').getByText('Book an appointment: registration & passports').waitFor();
+  ok('verified Darmstadt appointment link is shown for users in the pilot city');
+  await click('task-doc-0');
+  await tid('task-detail')
+    .getByText(/1 of 3 ready/)
+    .waitFor();
+  ok('document checklist can be ticked off');
   await shot('task-register');
   await click('task-change-status');
   await click('status-option-waiting_appointment');
@@ -148,6 +155,37 @@ try {
   await shot('article');
   await page.goBack();
 
+  await click('tab-ask');
+  await click('hub-letters');
+  await tid('letters-search').fill('Bescheid');
+  await tid('letters-screen').getByText('Official decision by an authority').waitFor();
+  ok('letter helper glossary search works');
+  await page.goBack();
+  await click('hub-phrases');
+  await tid('phrases-screen').getByText('Ich möchte meinen Wohnsitz anmelden.').waitFor();
+  ok('phrasebook shows German sentences with translations');
+  await page.goBack();
+  await click('hub-help');
+  await tid('help-telefonseelsorge')
+    .getByText(/0800 111 0 111/)
+    .waitFor();
+  ok('verified helplines are listed');
+  await page.goBack();
+  await click('hub-documents');
+  await click('documents-add');
+  await click('doc-type-residence_permit');
+  const exp = new Date(today.getFullYear() + 1, today.getMonth(), 15);
+  await tid('document-expiry').fill(`${exp.getFullYear()}${String(exp.getMonth() + 1).padStart(2, '0')}15`);
+  await click('document-save');
+  await tid('documents-screen').getByText('Residence permit').first().waitFor();
+  ok('documents with expiry date can be added (reminder created)');
+  await page.goto(`${BASE}/reminders`);
+  await tid('reminders-screen')
+    .getByText(/Expiry: Residence permit/)
+    .waitFor();
+  ok('document expiry created a reminder');
+  await page.goto(`${BASE}/profile`);
+
   await click('tab-profile');
   await click('profile-settings');
   await click('settings-language-de');
@@ -157,6 +195,18 @@ try {
   ok('language switch to German updates the UI immediately');
   await click('tab-journey');
   await shot('journey-de');
+
+  await page.goto(`${BASE}/settings`);
+  await click('settings-language-ar');
+  await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+  await page.goBack();
+  await tid('tab-ask').getByText('مساعدة').waitFor();
+  ok('Arabic UI with right-to-left layout');
+  await page.goto(`${BASE}/settings`);
+  await click('settings-language-uk');
+  await page.goBack();
+  await tid('tab-ask').getByText('Допомога').waitFor();
+  ok('Ukrainian UI');
 
   await page.goto(`${BASE}/emergency`);
   await tid('emergency-screen').getByText('116117', { exact: true }).waitFor();

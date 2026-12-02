@@ -11,6 +11,9 @@ export const PLANNED_LOCALES = ['ar', 'fa', 'tr', 'uk', 'ru', 'fr', 'es', 'hi', 
 export type ActiveLocale = (typeof ACTIVE_LOCALES)[number];
 export type PlannedLocale = (typeof PLANNED_LOCALES)[number];
 export type Locale = ActiveLocale | PlannedLocale;
+/** Languages the app UI is available in. ar/uk: UI machine-assisted, content falls back to English. */
+export const UI_LOCALES = ['en', 'de', 'ar', 'uk'] as const;
+export type UiLocale = (typeof UI_LOCALES)[number];
 
 /** Text available in every active locale; other locales optional. */
 export type LocalizedText = Record<ActiveLocale, string> & Partial<Record<PlannedLocale, string>>;
@@ -63,7 +66,7 @@ export type ProgressKey = (typeof PROGRESS_KEYS)[number];
  * Every field is optional or allows "unknown" — we never force answers.
  */
 export interface OnboardingProfile {
-  locale: ActiveLocale;
+  locale: UiLocale;
   situation: Situation;
   purpose: Purpose;
   citizenship: Citizenship;

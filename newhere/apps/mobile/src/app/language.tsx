@@ -1,6 +1,7 @@
 import { SUPPORTED_LOCALES } from '@newhere/i18n';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { LanguageNotices } from '@/components/LanguageNotices';
 import { OptionCard, Screen, Text } from '@/components/ui';
 import { useAppStore } from '@/store/appStore';
 
@@ -23,6 +24,7 @@ export default function LanguagePicker() {
           }}
         />
       ))}
+      <LanguageNotices />
     </Screen>
   );
 }

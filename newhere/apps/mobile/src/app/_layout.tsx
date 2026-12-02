@@ -12,7 +12,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/components/ui';
@@ -80,6 +80,10 @@ function AppShell() {
   useEffect(() => {
     void i18n.changeLanguage(locale);
     // RTL layouts (Arabic, Persian, Urdu) need an app reload after switching direction.
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.dir = isRtl(locale) ? 'rtl' : 'ltr';
+      document.documentElement.lang = locale;
+    }
     I18nManager.allowRTL(true);
     if (I18nManager.isRTL !== isRtl(locale)) I18nManager.forceRTL(isRtl(locale));
   }, [locale]);
@@ -118,6 +122,11 @@ function AppShell() {
         <Stack.Screen name="emergency" options={{ ...header, title: t('emergency.title') }} />
         <Stack.Screen name="feedback" options={{ ...header, title: t('feedback.title'), presentation: 'modal' }} />
         <Stack.Screen name="privacy" options={{ ...header, title: t('privacy.title') }} />
+        <Stack.Screen name="letters" options={{ ...header, title: t('letters.title') }} />
+        <Stack.Screen name="phrases" options={{ ...header, title: t('phrases.title') }} />
+        <Stack.Screen name="find-help" options={{ ...header, title: t('findHelp.title') }} />
+        <Stack.Screen name="documents/index" options={{ ...header, title: t('documents.title') }} />
+        <Stack.Screen name="documents/edit" options={{ ...header, title: t('documents.add'), presentation: 'modal' }} />
         <Stack.Screen name="language" options={{ ...header, title: t('welcome.changeLanguage'), presentation: 'modal' }} />
         <Stack.Screen name="auth/sign-in" options={{ ...header, title: '' }} />
         <Stack.Screen name="auth/sign-up" options={{ ...header, title: '' }} />

@@ -51,6 +51,7 @@ import { BrandDot, Float, Sparkle } from '@/components/illustrations';
 import { PURPOSE_VISUAL, TASK_CATEGORY_VISUAL } from '@/components/illustrations/visuals';
 import { Banner, BottomSheet, Button, Card, ChoiceCard, Chip, Input, OptionCard, ProgressBar, Screen, Text } from '@/components/ui';
 import { useLocalized } from '@/hooks/useLocalized';
+import { LanguageNotices } from '@/components/LanguageNotices';
 import { useAppStore } from '@/store/appStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -252,10 +253,11 @@ export default function Onboarding() {
     language: (
       <>
         <Text tone="secondary">{t('onboarding.language.hint')}</Text>
+        <LanguageNotices />
         {SUPPORTED_LOCALES.map((l) => (
           <ChoiceCard
             key={l}
-            area={l === 'en' ? 'language' : 'journey'}
+            area={({ en: 'language', de: 'journey', ar: 'ai', uk: 'education' } as const)[l]}
             icon={Languages}
             label={t(`languages.${l}`)}
             selected={locale === l}

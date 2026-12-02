@@ -1,29 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { createI18n, de, en, formatCurrency, formatIsoDate, isRtl, resolveLocale } from '../src';
+import { ar, createI18n, de, en, formatCurrency, formatIsoDate, isRtl, resolveLocale, uk } from '../src';
 
-function keys(obj: object, prefix = ''): string[] {
-  return Object.entries(obj).flatMap(([k, v]) => (typeof v === 'object' && v !== null ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]));
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+
+function flat(obj: object, prefix = ''): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(obj).flatMap(([k, v]) =>
+      typeof v === 'object' && v !== null ? Object.entries(flat(v, `${prefix}${k}.`)) : [[`${prefix}${k}`, v as string]],
+    ),
+  );
 }
+const baseKeys = (obj: object) => [...new Set(Object.keys(flat(obj)).map((k) => k.replace(PLURAL, '')))].sort();
+const placeholders = (s: string) => (s.match(/{{\w+}}/g) ?? []).filter((p) => p !== '{{count}}').sort();
 
-describe('translations', () => {
-  it('German has exactly the same keys as English', () => {
-    expect(keys(de).sort()).toEqual(keys(en).sort());
+describe.each([
+  ['de', de],
+  ['ar', ar],
+  ['uk', uk],
+])('%s translation', (_name, locale) => {
+  it('has exactly the same keys as English (plural forms may differ)', () => {
+    expect(baseKeys(locale)).toEqual(baseKeys(en));
   });
-  it('no empty strings', () => {
-    const values = (obj: object): string[] => Object.values(obj).flatMap((v) => (typeof v === 'object' ? values(v) : [v as string]));
-    for (const v of [...values(en), ...values(de)]) expect(v.trim().length).toBeGreaterThan(0);
+  it('has no empty strings', () => {
+    for (const v of Object.values(flat(locale))) expect(v.trim().length).toBeGreaterThan(0);
   });
-  it('interpolation placeholders match between languages', () => {
-    const placeholders = (s: string) => (s.match(/{{\w+}}/g) ?? []).sort();
-    const flat = (obj: object, prefix = ''): Record<string, string> =>
-      Object.fromEntries(
-        Object.entries(obj).flatMap(([k, v]) =>
-          typeof v === 'object' ? Object.entries(flat(v, `${prefix}${k}.`)) : [[`${prefix}${k}`, v as string]],
-        ),
-      );
+  it('keeps interpolation placeholders', () => {
     const fe = flat(en);
-    const fd = flat(de);
-    for (const key of Object.keys(fe)) expect(placeholders(fd[key]!), key).toEqual(placeholders(fe[key]!));
+    const fl = flat(locale);
+    for (const key of Object.keys(fe)) {
+      if (!(key in fl)) continue;
+      expect(placeholders(fl[key]!), key).toEqual(placeholders(fe[key]!));
+    }
   });
 });
 
@@ -36,21 +43,30 @@ describe('i18n runtime', () => {
     void i18n.changeLanguage('fr');
     expect(i18n.t('tabs.home')).toBe('Home');
   });
-  it('handles plurals', () => {
+  it('handles plurals in English, Arabic and Ukrainian', () => {
     const i18n = createI18n('en');
     expect(i18n.t('task.daysLeft', { count: 1 })).toBe('1 day left');
     expect(i18n.t('task.daysLeft', { count: 5 })).toBe('5 days left');
+    void i18n.changeLanguage('ar');
+    expect(i18n.t('task.daysLeft', { count: 2 })).toBe('بقي يومان');
+    expect(i18n.t('task.daysLeft', { count: 5 })).toBe('بقيت 5 أيام');
+    void i18n.changeLanguage('uk');
+    expect(i18n.t('task.daysLeft', { count: 3 })).toBe('Залишилося 3 дні');
+    expect(i18n.t('task.daysLeft', { count: 5 })).toBe('Залишилося 5 днів');
+    expect(i18n.t('task.daysLeft', { count: 21 })).toBe('Залишився 21 день');
   });
   it('resolves device locales', () => {
     expect(resolveLocale(['de-DE', 'en-US'])).toBe('de');
     expect(resolveLocale(['fr-FR', 'en-GB'])).toBe('en');
+    expect(resolveLocale(['ar-SY'])).toBe('ar');
+    expect(resolveLocale(['uk-UA'])).toBe('uk');
     expect(resolveLocale(['tr-TR'])).toBe('en');
     expect(resolveLocale([null, undefined])).toBe('en');
   });
   it('detects RTL languages', () => {
     expect(isRtl('ar')).toBe(true);
     expect(isRtl('fa-IR')).toBe(true);
-    expect(isRtl('de')).toBe(false);
+    expect(isRtl('uk')).toBe(false);
   });
   it('formats dates and currency per locale without time-zone shifts', () => {
     expect(formatIsoDate('2026-10-15', 'de-DE')).toBe('15.10.2026');

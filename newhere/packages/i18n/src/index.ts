@@ -1,10 +1,14 @@
 import i18next, { type i18n } from 'i18next';
+import { ar } from './locales/ar';
 import { de } from './locales/de';
 import { en, type TranslationResource } from './locales/en';
+import { uk } from './locales/uk';
 
-export { de, en, type TranslationResource };
+export { ar, de, en, uk, type TranslationResource };
 
-export const SUPPORTED_LOCALES = ['en', 'de'] as const;
+export const SUPPORTED_LOCALES = ['en', 'de', 'ar', 'uk'] as const;
+/** UI translations produced with machine assistance and pending native-speaker review. */
+export const MACHINE_TRANSLATED_LOCALES: readonly SupportedLocale[] = ['ar', 'uk'];
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 export const FALLBACK_LOCALE: SupportedLocale = 'en';
 
@@ -24,7 +28,7 @@ export function resolveLocale(candidates: readonly (string | null | undefined)[]
   return FALLBACK_LOCALE;
 }
 
-export const resources = { en: { translation: en }, de: { translation: de } } as const;
+export const resources = { en: { translation: en }, de: { translation: de }, ar: { translation: ar }, uk: { translation: uk } } as const;
 
 /** Creates an isolated i18next instance (one per app). */
 export function createI18n(locale: SupportedLocale): i18n {

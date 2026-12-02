@@ -4,6 +4,7 @@ import { BadgeCheck, ExternalLink, FileWarning, HelpCircle, PenLine } from 'luci
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { ContentLanguageNotice } from '@/components/LanguageNotices';
 import { openOfficialUrl, SourceList } from '@/components/SourceList';
 import { Badge, Banner, Button, Card, EmptyState, Screen, Text } from '@/components/ui';
 import { useArticles } from '@/hooks/useArticles';
@@ -65,6 +66,7 @@ export default function ArticleDetail() {
   return (
     <Screen edges={[]} testID="article-detail">
       <Stack.Screen options={{ title: t(`categories.${article.category}`) }} />
+      <ContentLanguageNotice />
       <Text variant="title" accessibilityRole="header">
         {lg(article.title, article.germanTerm)}
       </Text>

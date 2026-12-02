@@ -1,12 +1,26 @@
-import { getArticle, getTaskTemplate, USER_SETTABLE_STATUSES, type TaskStatus } from '@newhere/domain';
+import { getArticle, getTaskTemplate, localResourcesFor, USER_SETTABLE_STATUSES, type TaskStatus } from '@newhere/domain';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { BellPlus, BookOpen, Building2, CheckCircle2, Clock, HelpCircle, ListChecks } from 'lucide-react-native';
+import {
+  BadgeCheck,
+  BellPlus,
+  BookOpen,
+  Building2,
+  CalendarPlus,
+  CheckCircle2,
+  Circle,
+  Clock,
+  ExternalLink,
+  HelpCircle,
+  MapPin,
+} from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { useReducedMotion, ZoomIn } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { DeadlineDetails } from '@/components/DeadlineInfo';
-import { SourceList } from '@/components/SourceList';
+import { ContentLanguageNotice } from '@/components/LanguageNotices';
+import { openOfficialUrl, SourceList } from '@/components/SourceList';
+import { exportToCalendar } from '@/lib/calendar';
 import {
   Badge,
   Banner,
@@ -34,11 +48,14 @@ export default function TaskDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const { colors, spacing } = useTheme();
-  const { l, lg } = useLocalized();
+  const { l, lg, date } = useLocalized();
   const toast = useToast();
   const reduceMotion = useReducedMotion();
   const journey = useJourney();
   const setTaskStatus = useAppStore((s) => s.setTaskStatus);
+  const toggleDocumentCheck = useAppStore((s) => s.toggleDocumentCheck);
+  const checks = useAppStore((s) => (id ? s.documentChecks[id]?.checked : undefined)) ?? [];
+  const city = useAppStore((s) => s.profile?.location.city);
   const [sheet, setSheet] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
   const [sourceError, setSourceError] = useState(false);
@@ -89,6 +106,7 @@ export default function TaskDetail() {
       }
     >
       <Stack.Screen options={{ title: t(`phases.${view?.phase ?? template.phase}`) }} />
+      <ContentLanguageNotice />
       <Card tone={TASK_CATEGORY_VISUAL[template.category].area} size="hero" style={{ gap: spacing.md }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <AreaSpot
@@ -172,6 +190,32 @@ export default function TaskDetail() {
               }
             />
           ) : null}
+          {view.deadline.status === 'computed' && status !== 'completed' ? (
+            <Button
+              label={t('task.addToCalendar')}
+              icon={CalendarPlus}
+              variant="secondary"
+              compact
+              fullWidth={false}
+              testID="task-add-calendar"
+              onPress={async () => {
+                if (view.deadline?.status !== 'computed') return;
+                const ok = await exportToCalendar(
+                  [
+                    {
+                      uid: `${template.id}@newhere`,
+                      title: l(template.title),
+                      date: view.deadline.dueDate,
+                      description: l(view.deadline.basis),
+                      alarmsDaysBefore: [7, 1],
+                    },
+                  ],
+                  `${template.id}.ics`,
+                ).catch(() => false);
+                toast(ok ? t('calendar.exported') : t('calendar.unavailable'));
+              }}
+            />
+          ) : null}
         </Card>
       ) : null}
 
@@ -190,12 +234,34 @@ export default function TaskDetail() {
       <Card style={{ gap: spacing.sm }}>
         <Text variant="heading">{t('task.documents')}</Text>
         {template.requiredDocuments.length === 0 ? <Text tone="secondary">{t('task.noDocuments')}</Text> : null}
-        {template.requiredDocuments.map((d, i) => (
-          <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <ListChecks size={18} color={colors.primary} style={{ marginTop: 3 }} />
-            <Text style={{ flex: 1 }}>{l(d)}</Text>
-          </View>
-        ))}
+        {template.requiredDocuments.length > 0 ? (
+          <Text variant="caption" tone="secondary">
+            {t('task.checklistHint')} · {t('task.checklistProgress', { done: checks.length, total: template.requiredDocuments.length })}
+          </Text>
+        ) : null}
+        {template.requiredDocuments.map((d, i) => {
+          const done = checks.includes(i);
+          const Icon = done ? CheckCircle2 : Circle;
+          return (
+            <Pressable
+              key={i}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: done }}
+              accessibilityLabel={l(d)}
+              testID={`task-doc-${i}`}
+              onPress={() => {
+                haptics.tap();
+                toggleDocumentCheck(template.id, i);
+              }}
+              style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center', minHeight: 44 }}
+            >
+              <Icon size={22} color={done ? colors.successText : colors.textSecondary} />
+              <Text style={{ flex: 1, textDecorationLine: done ? 'line-through' : 'none' }} tone={done ? 'secondary' : 'default'}>
+                {l(d)}
+              </Text>
+            </Pressable>
+          );
+        })}
       </Card>
 
       {view && view.dependsOn.length > 0 ? (
@@ -218,6 +284,44 @@ export default function TaskDetail() {
 
       {article ? (
         <Button label={t('task.relatedGuide')} icon={BookOpen} variant="secondary" onPress={() => router.push(`/article/${article.id}`)} />
+      ) : null}
+
+      {localResourcesFor(city, template.id).length > 0 ? (
+        <Card tone="journey" size="lg" style={{ gap: spacing.sm }} testID="task-local">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <MapPin size={20} color={onArea} />
+            <Text variant="heading" tone="onArea">
+              {t('local.title', { city: localResourcesFor(city, template.id)[0]!.city })}
+            </Text>
+          </View>
+          {localResourcesFor(city, template.id).map((r) => (
+            <View key={r.id} style={{ gap: spacing.xs, paddingVertical: spacing.xs }}>
+              <Text variant="bodyStrong" tone="onArea">
+                {l(r.title)}
+              </Text>
+              <Text variant="caption" tone="onAreaSecondary">
+                {l(r.description)}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <BadgeCheck size={14} color={onArea} />
+                <Text variant="caption" tone="onAreaSecondary">
+                  {l(r.verification)} · {t('local.verified', { date: date(r.verifiedAt) })}
+                </Text>
+              </View>
+              <Button
+                label={t('common.open')}
+                icon={ExternalLink}
+                variant="primary"
+                compact
+                fullWidth={false}
+                onPress={async () => setSourceError(!(await openOfficialUrl(r.url)))}
+              />
+            </View>
+          ))}
+          <Text variant="caption" tone="onAreaSecondary">
+            {t('local.pilot')}
+          </Text>
+        </Card>
       ) : null}
 
       <Card style={{ gap: spacing.sm }}>

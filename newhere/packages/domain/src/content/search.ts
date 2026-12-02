@@ -1,5 +1,5 @@
 import { compareIsoDates } from '../dates';
-import type { ActiveLocale, IsoDate, LocalizedText, Locale } from '../types';
+import type { IsoDate, LocalizedText, Locale } from '../types';
 import type { Article } from './model';
 
 /** Returns the text for `locale`, falling back to English, then German. */
@@ -21,7 +21,7 @@ export function normalize(value: string): string {
   return value.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 }
 
-function haystack(article: Article, locale: ActiveLocale): string {
+function haystack(article: Article, locale: Locale): string {
   const parts = [
     localize(article.title, locale),
     localize(article.summary, locale),
@@ -38,7 +38,7 @@ function haystack(article: Article, locale: ActiveLocale): string {
 }
 
 /** Simple, deterministic full-text search: all query words must match; title hits rank first. */
-export function searchArticles(articles: readonly Article[], query: string, locale: ActiveLocale): Article[] {
+export function searchArticles(articles: readonly Article[], query: string, locale: Locale): Article[] {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [...articles];
   const scored = articles

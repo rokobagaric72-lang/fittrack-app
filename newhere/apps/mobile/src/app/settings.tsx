@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Banner, Button, Card, Chip, ConfirmDialog, Divider, Input, ListRow, OptionCard, Screen, Text, useToast } from '@/components/ui';
+import { LanguageNotices } from '@/components/LanguageNotices';
 import { useAuth } from '@/lib/AuthProvider';
 import { env } from '@/lib/env';
 import { localExport, shareJson } from '@/lib/exportData';
@@ -63,7 +64,7 @@ export default function Settings() {
           testID={`settings-language-${l}`}
         />
       ))}
-
+      <LanguageNotices />{' '}
       <Text variant="heading" accessibilityRole="header">
         {t('settings.appearance')}
       </Text>
@@ -78,7 +79,6 @@ export default function Settings() {
           />
         ))}
       </View>
-
       <Text variant="heading" accessibilityRole="header">
         {t('settings.notifications')}
       </Text>
@@ -114,7 +114,6 @@ export default function Settings() {
           ))}
         </View>
       </Card>
-
       <Text variant="heading" accessibilityRole="header">
         {t('settings.privacy')}
       </Text>
@@ -168,7 +167,6 @@ export default function Settings() {
           </>
         ) : null}
       </Card>
-
       {auth.session ? (
         <>
           <Text variant="heading" accessibilityRole="header">
@@ -210,7 +208,6 @@ export default function Settings() {
         </>
       ) : null}
       {error ? <Banner tone="error" text={error} /> : null}
-
       <Text variant="heading" accessibilityRole="header">
         {t('settings.legal')}
       </Text>
@@ -228,7 +225,6 @@ export default function Settings() {
           {t('settings.version', { version: env.appVersion })}
         </Text>
       </Card>
-
       <ConfirmDialog
         visible={confirm !== null}
         title={confirm === 'account' ? t('settings.deleteAccount') : t('settings.deleteLocal')}

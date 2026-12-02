@@ -14,6 +14,8 @@ PostgreSQL 16 on Supabase (EU region). Migrations: `supabase/migrations/*.sql` (
 | | `user_tasks` | (user, template_id) → status, note, updated_at (client-set for LWW sync) |
 | | `task_events` | status history (trigger-written, read-only for users) |
 | | `reminders` | title, due date, offsets (0–365, ≤8), time, deadline kind |
+| | `task_document_checks` | ticked document indexes per task (separate table so ticking never creates a task status) |
+| Documents | `personal_documents` | metadata only: type, optional label, expiry date, linked reminder – never scans or numbers |
 | Content | `official_sources` | https-only URLs, `last_checked_at`, `last_check_failed_at` |
 | | `knowledge_articles` | metadata, scope, validity, review dates, version, status, editor |
 | | `article_translations` | per locale title/summary/body (jsonb), `machine_translated` |
@@ -52,7 +54,7 @@ Edits to published content (article or translations or sources) automatically se
 ## Testing
 `pnpm test:db` creates a temporary cluster, loads a small Supabase shim (`auth.users`,
 `auth.uid()`, API roles), applies migrations + seed, and runs `supabase/tests/99_rls_tests.sql`
-(56 assertions incl. cross-user access, guest access, four-eyes rule, audit, export, deletion).
+(64 assertions incl. cross-user access, guest access, four-eyes rule, audit, export, deletion).
 
 ## Backups & recovery
 Use Supabase daily backups + Point-in-Time Recovery (paid plans). Test a restore before launch;

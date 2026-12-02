@@ -5,7 +5,12 @@ export const BRAND = {
   name: 'NewHere',
   /** Lowercase wordmark; the trailing dot is a recurring brand element (rendered in Electric Lime). */
   wordmark: 'newhere.',
-  slogan: { en: 'Your new life starts here.', de: 'Dein neues Leben beginnt hier.' },
+  slogan: {
+    en: 'Your new life starts here.',
+    de: 'Dein neues Leben beginnt hier.',
+    ar: 'حياتك الجديدة تبدأ هنا.',
+    uk: 'Твоє нове життя починається тут.',
+  },
   /** Secondary marketing statements (EN). */
   statements: [
     'New country. New life.',

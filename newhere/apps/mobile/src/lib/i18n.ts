@@ -10,5 +10,6 @@ export function deviceLocale() {
 
 /** BCP-47 tag for Intl formatting (dates, numbers). */
 export function intlLocale(locale: string): string {
-  return locale === 'de' ? 'de-DE' : 'en-GB';
+  // Latin digits for Arabic keep dates and deadlines consistent with official German documents.
+  return { de: 'de-DE', ar: 'ar-u-nu-latn', uk: 'uk-UA' }[locale] ?? 'en-GB';
 }

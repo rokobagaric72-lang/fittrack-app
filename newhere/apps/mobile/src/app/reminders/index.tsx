@@ -1,6 +1,7 @@
 import { getTaskTemplate } from '@newhere/domain';
 import { router } from 'expo-router';
-import { BellOff, BellPlus, Trash2 } from 'lucide-react-native';
+import { BellOff, BellPlus, CalendarPlus, Trash2 } from 'lucide-react-native';
+import { exportToCalendar } from '@/lib/calendar';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Screen, Text, useToast } from '@/components/ui';
@@ -21,7 +22,25 @@ export default function Reminders() {
     <Screen
       edges={[]}
       testID="reminders-screen"
-      footer={<Button label={t('reminders.add')} icon={BellPlus} onPress={() => router.push('/reminders/new')} testID="reminders-add" />}
+      footer={
+        <>
+          <Button label={t('reminders.add')} icon={BellPlus} onPress={() => router.push('/reminders/new')} testID="reminders-add" />
+          {reminders.length > 0 ? (
+            <Button
+              label={t('reminders.exportAll')}
+              icon={CalendarPlus}
+              variant="secondary"
+              testID="reminders-export"
+              onPress={async () => {
+                const ok = await exportToCalendar(
+                  reminders.map((r) => ({ uid: `${r.id}@newhere`, title: r.title, date: r.dueDate, alarmsDaysBefore: r.daysBefore })),
+                ).catch(() => false);
+                toast(ok ? t('calendar.exported') : t('calendar.unavailable'));
+              }}
+            />
+          ) : null}
+        </>
+      }
     >
       {reminders.length === 0 ? <EmptyState icon={BellOff} title={t('reminders.empty')} /> : null}
       {reminders.map((r) => {

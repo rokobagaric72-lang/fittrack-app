@@ -1,5 +1,5 @@
 import { areaColors, palette } from '@newhere/config';
-import { ARTICLE_CATEGORIES, searchArticles, type ArticleCategory } from '@newhere/domain';
+import { ARTICLE_CATEGORIES, localResourcesFor, searchArticles, type ArticleCategory } from '@newhere/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ExternalLink, MapPin, Search, X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
@@ -121,6 +121,47 @@ export default function Explore() {
           );
         })}
       </ScrollView>
+
+      {browsing && localResourcesFor(city).length > 0 ? (
+        <Card tone="journey" size="lg" style={{ gap: spacing.sm }} testID="explore-local">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <MapPin size={20} color={palette.midnight} />
+            <Text variant="heading" tone="onArea">
+              {t('local.title', { city: localResourcesFor(city)[0]!.city })}
+            </Text>
+          </View>
+          {localResourcesFor(city).map((r) => (
+            <PressScale
+              key={r.id}
+              accessibilityRole="link"
+              accessibilityLabel={l(r.title)}
+              onPress={async () => setLinkError(!(await openOfficialUrl(r.url)))}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.sm,
+                minHeight: 48,
+                borderTopWidth: 1,
+                borderColor: 'rgba(25,24,45,0.12)',
+                paddingTop: spacing.sm,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text variant="bodyStrong" tone="onArea">
+                  {l(r.title)}
+                </Text>
+                <Text variant="caption" tone="onAreaSecondary" numberOfLines={2}>
+                  {l(r.description)}
+                </Text>
+              </View>
+              <ExternalLink size={18} color={palette.midnight} />
+            </PressScale>
+          ))}
+          <Text variant="caption" tone="onAreaSecondary">
+            {t('local.pilot')}
+          </Text>
+        </Card>
+      ) : null}
 
       {browsing ? (
         <>

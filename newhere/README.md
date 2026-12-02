@@ -53,6 +53,10 @@ newhere/
 └── docs/              Product, architecture, security, privacy, testing … documentation
 ```
 
+Highlights: personal journey with legal/recommended deadlines, help hub (letter helper, phrasebook
+with audio, free counselling & helplines), document expiry tracking with reminders, calendar export,
+UI in English, German, Arabic and Ukrainian, and verified local links for the pilot city Darmstadt.
+
 The mobile app works **without any backend** in a clearly labelled *local mode*: you can do the
 whole onboarding, get your personal plan, complete tasks, read guides and set reminders. Data is
 stored encrypted on the device. Accounts and sync become available as soon as Supabase is configured.
@@ -163,7 +167,7 @@ pnpm typecheck     # TypeScript (strict) in all packages and apps
 pnpm lint          # ESLint
 pnpm test          # unit tests (Vitest): journey engine, deadlines, reminders, sync, i18n, validation, contrast
 pnpm check:i18n    # every translation key used in the app exists
-pnpm test:db       # migrations + seed + 56 RLS/workflow assertions on a throw-away local PostgreSQL
+pnpm test:db       # migrations + seed + 64 RLS/workflow assertions on a throw-away local PostgreSQL
 pnpm test:e2e      # builds the web version and runs the Playwright smoke test (needs Playwright + Chromium)
 pnpm check:all     # typecheck + lint + test + i18n check
 ```

@@ -11,6 +11,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "gen:seed": "tsx scripts/generate-seed.ts"
+    "gen:seed": "tsx scripts/generate-seed.ts",
+    "gen:review": "tsx scripts/generate-review-package.ts"
   }
 }

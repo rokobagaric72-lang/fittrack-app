@@ -47,6 +47,10 @@ insert into public.user_tasks (user_id, template_id, status) values (auth.uid(),
 update public.user_tasks set status = 'completed' where template_id = 'register_address';
 insert into public.reminders (title, due_date, days_before) values ('Bürgeramt', '2027-01-10', '{7,1}');
 insert into public.user_consents (user_id, consent_type, granted, policy_version) values (auth.uid(), 'personalization', true, '2026-12');
+insert into public.personal_documents (type, expiry_date) values ('residence_permit', '2027-06-30');
+insert into public.task_document_checks (user_id, template_id, checked) values (auth.uid(), 'register_address', '{0,2}');
+select tests.assert_fails($$ update public.task_document_checks set checked = '{25}' where template_id = 'register_address' $$, 'document checklist indexes are validated');
+select tests.assert_fails($$ insert into public.personal_documents (type) values ('bank_statement') $$, 'unknown document types are rejected');
 select tests.assert((select count(*) from public.task_events) = 2, 'status changes are recorded as task events');
 select tests.assert((select count(*) from public.user_tasks) = 1, 'alice sees her own task');
 select tests.assert_fails($$ insert into public.user_tasks (user_id, template_id) values ('00000000-0000-0000-0000-00000000000b', 'x_task') $$, 'alice cannot write rows for bob');
@@ -64,6 +68,8 @@ select tests.assert((select count(*) from public.user_tasks) = 0, 'bob cannot re
 select tests.assert((select count(*) from public.onboarding_answers) = 0, 'bob cannot read alice''s onboarding answers');
 select tests.assert((select count(*) from public.reminders) = 0, 'bob cannot read alice''s reminders');
 select tests.assert((select count(*) from public.task_events) = 0, 'bob cannot read alice''s task history');
+select tests.assert((select count(*) from public.personal_documents) = 0, 'bob cannot read alice''s document metadata');
+select tests.assert((select count(*) from public.task_document_checks) = 0, 'bob cannot read alice''s document checklists');
 select tests.assert((select count(*) from public.user_consents) = 0, 'bob cannot read alice''s consents');
 select tests.assert((select count(*) from public.profiles) = 1, 'bob sees only his own profile');
 update public.user_tasks set status = 'not_started' where user_id = '00000000-0000-0000-0000-00000000000a';
@@ -78,6 +84,7 @@ begin;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 select tests.assert_fails($$ select count(*) from public.user_tasks $$, 'guests cannot query user tables');
+select tests.assert_fails($$ select count(*) from public.personal_documents $$, 'guests cannot query document metadata');
 select tests.assert_fails($$ select public.export_my_data() $$, 'guests cannot call export');
 select tests.assert_fails($$ select public.delete_my_account() $$, 'guests cannot call account deletion');
 select tests.assert_fails($$ select public.approve_article('guide-buergeramt') $$, 'guests cannot call approval');
@@ -166,6 +173,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 set local role authenticated;
 select tests.assert(jsonb_array_length(public.export_my_data() -> 'tasks') = 1, 'export contains own tasks');
 select tests.assert((public.export_my_data() -> 'onboarding_answers' -> 'answers' ->> 'purpose') = 'study', 'export contains onboarding answers');
+select tests.assert(jsonb_array_length(public.export_my_data() -> 'documents') = 1, 'export contains document metadata');
 select public.delete_my_account();
 commit;
 
@@ -173,6 +181,8 @@ select tests.assert(not exists (select 1 from auth.users where id = '00000000-00
 select tests.assert(not exists (select 1 from public.user_tasks where user_id = '00000000-0000-0000-0000-00000000000a'), 'account deletion cascades to tasks');
 select tests.assert(not exists (select 1 from public.onboarding_answers where user_id = '00000000-0000-0000-0000-00000000000a'), 'account deletion cascades to answers');
 select tests.assert(not exists (select 1 from public.reminders), 'account deletion cascades to reminders');
+select tests.assert(not exists (select 1 from public.personal_documents), 'account deletion cascades to document metadata');
+select tests.assert(not exists (select 1 from public.task_document_checks), 'account deletion cascades to document checklists');
 select tests.assert(not exists (select 1 from public.task_events where user_id = '00000000-0000-0000-0000-00000000000a'), 'account deletion cascades to history');
 select tests.assert((select count(*) from public.audit_logs where action = 'account.deleted' and entity_id is null and actor_id is null) = 1, 'deletion audit entry contains no personal identifiers');
 

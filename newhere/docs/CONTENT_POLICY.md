@@ -30,3 +30,18 @@ contributions) only from versioned, reviewed data with source and validity date.
 All 32 task templates, 9 articles and 7 authority guides are **editorial drafts** (status
 `pending_review`, `lastReviewedAt: null`). The app labels them accordingly. Before inviting real test
 users, a migration/legal expert should review at least the residence, registration and family tasks.
+
+## Link verification (2026-12-02)
+Sources with `lastCheckedAt` set were opened by the development team: the page loaded and matched the
+description (or, for the Darmstadt appointment link, it is linked on the official city homepage).
+This is a **link check, not a legal review** – content review status stays separate.
+
+## Translations
+- DE/EN: written by the product team (draft, pending expert review).
+- AR/UK (UI, phrasebook): machine-assisted, marked in the app, must be reviewed by native speakers.
+- Guides and tasks fall back to English in AR/UK, with a visible notice.
+- German official terms are always kept in German (Latin script) so users can find them at the office.
+
+## Review package
+`pnpm --filter @newhere/domain gen:review` generates `docs/content-review/CONTENT_REVIEW.md` with every
+task (incl. applicability rule and deadline rule), guide, glossary term, help contact, local link and source.

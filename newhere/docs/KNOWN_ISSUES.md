@@ -36,3 +36,20 @@
 - The AI orb, scanner and community appear as visual identity / “Planned” cards only.
 - Admin dashboard received the new colour tokens and pill shapes, but no layout redesign.
 - Tablet layouts use the phone layout stretched; dedicated multi-column tablet layouts are not built yet.
+
+## New features (help hub, documents, languages, Darmstadt pilot)
+- **Arabic and Ukrainian UI translations are machine-assisted** and need native-speaker review before
+  testing with users (marked in the app). Guides/tasks are still shown in English for these languages.
+- **RTL layout on iOS/Android requires an app restart** after switching to Arabic (React Native
+  limitation, the app tells the user). On web the direction switches immediately.
+- **Darmstadt links**: verified on 2026-12-02 (page loads / linked on darmstadt.de). The appointment
+  booking host (tevis.ekom21.de) is linked from the city homepage but could not be opened from the
+  build environment. A dedicated immigration-office page was not found; users get the city website.
+- **Help numbers** (TelefonSeelsorge, Hilfetelefon, Nummer gegen Kummer) were read from the official
+  websites on 2026-12-02. BAMF counselling search and Jugendmigrationsdienste could not be verified
+  (hosts not reachable) and are therefore not listed.
+- Letter helper is a glossary + checklist – it does **not** read letters. Scanning stays planned.
+- Text-to-speech uses the device's German voice; quality depends on the installed system voices.
+- Calendar export creates an .ics file via the share sheet; it does not write into the calendar directly.
+- Fachliche Prüfung and user research are prepared (`docs/content-review/CONTENT_REVIEW.md`,
+  `docs/USER_RESEARCH.md`) but **not done** – they require people.
