@@ -18,6 +18,10 @@ const defaultProfile = () => ({
   macroMode: 'auto', pCustom: null, cCustom: null, fCustom: null,
 });
 
+const emptyState = () => ({
+  profile: null, weights: [], days: {}, todos: {}, goals: {},
+  workouts: [], templates: [], customEx: [], active: null, trRest: 90,
+});
 let state = loadState();
 let photos = [];
 const ui = {
@@ -28,7 +32,7 @@ const ui = {
 let pendingPhoto = null;
 
 function loadState() {
-  const empty = { profile: null, weights: [], days: {}, todos: {}, goals: {} };
+  const empty = emptyState();
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s) return { ...empty, ...s };
@@ -472,6 +476,8 @@ function viewHome(I) {
       `<p class="small" style="margin:0">Tippe in Safari unten auf <b>Teilen</b> (□↑) → <b>Zum Home-Bildschirm</b>. Dann startet FitTrack wie eine normale App, im Vollbild und offline.</p>`);
   }
 
+  h += trainingHomeCard();
+
   const tKey = periodKey('day', new Date()), todos = planItems('todos', tKey);
   const done = todos.filter(t => t.done).length;
   h += card('Heute zu tun', 'var(--gold)', ico.check,
@@ -798,17 +804,18 @@ function viewProfile(I) {
 
 // ============ Rendern ============
 const VIEWS = {
-  home: ['Übersicht', viewHome], weight: ['Gewicht', viewWeight], food: ['Kalorien', viewFood],
+  home: ['Übersicht', viewHome], training: ['Training', I => viewTraining(I)], weight: ['Gewicht', viewWeight], food: ['Kalorien', viewFood],
   plan: ['Ziele', viewPlan], photos: ['Fotos', viewPhotos], profile: ['Profil', viewProfile],
 };
 
 function render() {
   const [title, fn] = VIEWS[ui.tab];
-  const { html, action } = fn(insights());
-  $('#title').textContent = ui.tab === 'photos' && ui.compare ? 'Vergleich' : title;
+  const { html, action, title: custom } = fn(insights());
+  $('#title').textContent = custom || (ui.tab === 'photos' && ui.compare ? 'Vergleich' : title);
   $('#topaction').innerHTML = action || '';
   $('#view').innerHTML = html;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+  updateLive();
 }
 
 function toast(msg) {
@@ -995,8 +1002,8 @@ const actions = {
   close() { closeDialog(); },
   export: () => exportBackup().catch(e => toast('Backup fehlgeschlagen: ' + e.message)),
   async wipe() {
-    if (!confirm('Wirklich ALLE Daten (Gewicht, Essen, Ziele, To-dos, Fotos, Profil) löschen? Das kann nicht rückgängig gemacht werden.')) return;
-    state = { profile: null, weights: [], days: {}, todos: {}, goals: {} };
+    if (!confirm('Wirklich ALLE Daten (Trainings, Gewicht, Essen, Ziele, To-dos, Fotos, Profil) löschen? Das kann nicht rückgängig gemacht werden.')) return;
+    state = emptyState(); ui.rest = null;
     save();
     await db.clear();
     photos.forEach(p => dropURLs(p.id));
@@ -1161,7 +1168,7 @@ async function importBackup(input) {
     for (const p of restored) await db.put(p);
     photos.forEach(p => dropURLs(p.id));
     photos = restored.sort((a, b) => b.date.localeCompare(a.date));
-    state = { profile: null, weights: [], days: {}, todos: {}, goals: {}, ...data.state };
+    state = { ...emptyState(), ...data.state }; ui.rest = null;
     save(); ui.tab = 'home'; render(); toast('Backup wiederhergestellt ✓');
   } catch (e) {
     toast('Wiederherstellen fehlgeschlagen: ' + e.message);
@@ -1210,4 +1217,5 @@ async function init() {
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-init();
+// training.js wird nach app.js geladen, darum erst starten, wenn alles da ist
+document.addEventListener('DOMContentLoaded', init);

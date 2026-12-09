@@ -1,7 +1,7 @@
 {
   "name": "FitTrack",
   "short_name": "FitTrack",
-  "description": "Gewicht, Kalorien und Formbilder tracken",
+  "description": "Training, Gewicht, Kalorien und Formbilder tracken",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

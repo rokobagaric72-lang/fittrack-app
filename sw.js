@@ -1,6 +1,6 @@
 // Offline-Unterstützung: erst Netz (für Updates), sonst Cache.
-const CACHE = 'fittrack-v4';
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'fittrack-v5';
+const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'training.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

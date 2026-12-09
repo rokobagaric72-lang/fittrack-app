@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="FitTrack">
   <meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d1220" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Gewicht, Kalorien und Formbilder tracken">
+  <meta name="description" content="Training, Gewicht, Kalorien und Formbilder tracken">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -28,6 +28,9 @@
   <nav class="tabs" aria-label="Navigation">
     <button data-action="tab" data-tab="home">
       <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Übersicht
+    </button>
+    <button data-action="tab" data-tab="training">
+      <svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Training
     </button>
     <button data-action="tab" data-tab="weight">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 11a4 4 0 0 1 8 0"/><path d="m12 11 1.6-2.4"/></svg>Gewicht
@@ -48,5 +51,6 @@
 
   <dialog id="dlg"></dialog>
   <script src="app.js"></script>
+  <script src="training.js"></script>
 </body>
 </html>
