@@ -62,11 +62,11 @@ const EXAMPLE_TEMPLATES = [
   ['Beine', [['squat', 3], ['rdl', 3], ['legpress', 3], ['leg-curl', 3], ['calf', 3]]],
 ];
 
-const RANGES = [[7, '1 W'], [14, '2 W'], [30, '1 M'], [90, '3 M'], [182, '6 M'], [365, '1 J'], [0, 'Alle']];
-const RANGE_NAME = { 7: 'letzte Woche', 14: 'letzte 2 Wochen', 30: 'letzter Monat', 90: 'letzte 3 Monate', 182: 'letzte 6 Monate', 365: 'letztes Jahr', 0: 'seit Beginn' };
-const RANGE_PREV = { 7: 'Woche davor', 14: '2 Wochen davor', 30: 'Monat davor', 90: '3 Monate davor', 182: 'Halbjahr davor', 365: 'Jahr davor' };
+const RANGES = [[7, '1 W'], [14, '2 W'], [28, '4 W'], [61, '2 M'], [91, '3 M'], [182, '6 M'], [365, '1 J'], [0, 'Alle']];
+const RANGE_NAME = { 7: 'letzte Woche', 14: 'letzte 2 Wochen', 28: 'letzte 4 Wochen', 61: 'letzte 2 Monate', 91: 'letzte 3 Monate', 182: 'letzte 6 Monate', 365: 'letztes Jahr', 0: 'seit Beginn' };
+const RANGE_PREV = { 7: 'Woche davor', 14: '2 Wochen davor', 28: '4 Wochen davor', 61: '2 Monate davor', 91: '3 Monate davor', 182: 'Halbjahr davor', 365: 'Jahr davor' };
 
-Object.assign(ui, { trView: 'start', trRange: 30, trMetric: null, trEx: null, trChartEx: null, trTpl: null, rest: null, pickFor: null });
+Object.assign(ui, { trView: 'start', trRange: 28, trSess: null, trSessMetric: 'kraft', trMetric: null, trEx: null, trChartEx: null, trTpl: null, rest: null, pickFor: null });
 Object.assign(ico, {
   dumbbell: '<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
   trophy: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>',
@@ -235,18 +235,18 @@ const metricFor = ex => ui.trMetric && METRICS[ui.trMetric] ? ui.trMetric : ex.k
 
 // ============ Diagramme ============
 let chartSeq = 0;
-function trLineChart(pts, { from, fmt = v => int(v), aria = 'Verlauf' } = {}) {
+function trLineChart(pts, { from, fmt = v => int(v), aria = 'Verlauf', pctMode = false } = {}) {
   if (!pts.length) return `<div class="empty small">Noch keine Daten in diesem Zeitraum.</div>`;
   const W = 340, H = 200, L = 42, R = 16, T = 24, B = 22;
   const t0 = Math.min(from || pts[0].t, pts[0].t), t1 = Math.max(Date.now(), pts.at(-1).t, t0 + DAY);
   const vs = pts.map(p => p.v);
   let lo = Math.min(...vs), hi = Math.max(...vs);
   const padv = (hi - lo) * 0.25 || Math.max(hi * 0.06, 1);
-  lo = Math.max(0, lo - padv); hi += padv;
+  if (pctMode) { lo = Math.min(lo, 0) - padv; hi = Math.max(hi, 0) + padv; } else { lo = Math.max(0, lo - padv); hi += padv; }
   const x = t => L + (t - t0) / (t1 - t0) * (W - L - R);
   const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const first = pts[0].v, last = pts.at(-1).v;
-  const ch = pts.length > 1 && first > 0 ? last / first - 1 : 0;
+  const ch = pctMode ? (last - first) / 100 : pts.length > 1 && first > 0 ? last / first - 1 : 0;
   const col = `var(${ch > 0.005 ? '--green' : ch < -0.005 ? '--red' : '--blue'})`;
   const id = 'trg' + (++chartSeq);
   let s = `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
@@ -254,6 +254,7 @@ function trLineChart(pts, { from, fmt = v => int(v), aria = 'Verlauf' } = {}) {
     const v = lo + (hi - lo) * i / 3;
     s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 5}" y="${y(v) + 3}" text-anchor="end">${fmt(v).replace(/ .*/, '')}</text>`;
   }
+  if (pctMode) s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>`;
   if (pts.length > 1) {
     const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
     s += `<path d="${line}L${x(pts.at(-1).t).toFixed(1)},${y(lo)}L${x(pts[0].t).toFixed(1)},${y(lo)}Z" fill="url(#${id})"/>`;
@@ -303,6 +304,66 @@ function exChart(exId, days, metric) {
       ${stat('Veränderung', change != null ? pgDelta(change) : '–', 'erster → letzter Punkt')}
     </div>` : '',
   };
+}
+
+// ============ Trend pro Session (Vorlage) ============
+const pctTxt = v => (v > 0.05 ? '+' : v < -0.05 ? '−' : '±') + nf(Math.abs(v), 1) + ' %';
+/** Bestes 1RM pro Übung in einem Training. */
+function workoutScores(w, bkg = bodyKg()) {
+  const m = {};
+  for (const e of w.exercises) { const s = sessionStats(e.ex, e.sets, bkg); if (s) m[e.ex] = Math.max(m[e.ex] || 0, s.e1rm); }
+  return m;
+}
+/** Veränderung eines Trainings gegenüber einem Basis-Training in Prozent (Kraft = Ø über gemeinsame Übungen). */
+function pctVs(w, base, metric) {
+  if (metric === 'volume') { const b = workoutVolume(base); return b ? (workoutVolume(w) / b - 1) * 100 : null; }
+  const a = workoutScores(w), b = workoutScores(base);
+  const ids = Object.keys(a).filter(id => a[id] > 0 && b[id] > 0);
+  return ids.length ? ids.reduce((x, id) => x + a[id] / b[id] - 1, 0) / ids.length * 100 : null;
+}
+/** Basis = letzte Session vor dem Zeitraum (sonst erste im Zeitraum), dann alle Sessions im Zeitraum. */
+function sessionSeries(tplId, days, metric) {
+  const ws = state.workouts.filter(w => w.tpl === tplId);
+  const from = days ? Date.now() - days * DAY : 0;
+  const before = days ? ws.filter(w => w.start < from) : [];
+  const inR = ws.filter(w => w.start >= from);
+  const base = before.at(-1) || inR[0];
+  if (!base) return { pts: [], change: null, base: null, n: 0 };
+  const list = [base, ...inR.filter(w => w !== base)];
+  const pts = list.map(w => ({ t: w.start, v: pctVs(w, base, metric), base: w === base && before.length > 0 })).filter(p => p.v != null);
+  const change = list.length > 1 ? pctVs(list.at(-1), base, metric) : null;
+  return { pts, change, base, n: inR.length, from };
+}
+function trendGrid(tplId, metric, active) {
+  return `<div class="trendgrid">${RANGES.map(([d, l]) => {
+    const c = sessionSeries(tplId, d, metric).change;
+    const cls = c == null ? '' : pgClass(c / 100);
+    return `<button class="trendtile ${d === active ? 'on' : ''}" data-action="seg" data-name="trRange" data-val="${d}">
+      <span>${l}</span><b class="${cls}">${c == null ? '–' : pctTxt(c)}</b></button>`;
+  }).join('')}</div>`;
+}
+function sessionCard(tplId, { select = true } = {}) {
+  const tpls = state.templates.filter(t => state.workouts.some(w => w.tpl === t.id));
+  const t = state.templates.find(x => x.id === tplId);
+  if (!t) return '';
+  const metric = ui.trSessMetric, days = ui.trRange, S = sessionSeries(tplId, days, metric);
+  const fmt = v => pctTxt(v);
+  let body = (select && tpls.length > 1 ? `<select data-trsess aria-label="Session wählen">${tpls.map(x => `<option value="${x.id}" ${x.id === tplId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : '') +
+    `<div style="margin-top:10px">${seg('trSessMetric', [['kraft', 'Kraft'], ['volume', 'Volumen']], metric)}</div>
+     <p class="sub" style="margin:10px 0 0">Steigerung in Prozent – tippe auf einen Zeitraum:</p>
+     ${trendGrid(tplId, metric, days)}`;
+  if (S.pts.length > 1) {
+    body += `<div style="margin-top:12px">${trLineChart(S.pts, { from: S.from, fmt, aria: `Trend ${t.name}`, pctMode: true })}</div>
+      <div class="stats three" style="margin-top:10px">
+        ${stat('Basis', fmtDate(S.base.start, { day: '2-digit', month: '2-digit' }), S.pts[0].base ? 'letzte Session davor' : 'erste Session')}
+        ${stat('Sessions', S.n, RANGE_NAME[days])}
+        ${stat('Steigerung', S.change != null ? `<span class="${pgClass(S.change / 100)}">${pctTxt(S.change)}</span>` : '–')}
+      </div>`;
+  } else {
+    body += `<div class="empty small">Für ${RANGE_NAME[days]} gibt es noch keinen Vergleich. Ab der 2. Session dieser Vorlage siehst du hier deinen Trend.</div>`;
+  }
+  body += `<p class="sub">${metric === 'volume' ? 'Volumen (kg × Wdh) der Session' : 'Kraft = Ø Veränderung des besten Satzes (geschätztes 1RM) aller Übungen'} gegenüber der Basis-Session. Vergleicht nur Sessions dieser Vorlage, also A mit A und B mit B.</p>`;
+  return card(`Trend: ${esc(t.name)}`, 'var(--green)', ico.chart, body);
 }
 
 // ============ Ansichten ============
@@ -460,6 +521,13 @@ function viewTrProgress() {
   h += card(days && days <= 30 ? 'Volumen pro Training' : 'Volumen pro ' + (!days && (Date.now() - state.workouts[0].start) / DAY > 26 * 7 ? 'Monat' : 'Woche'), 'var(--text)', ico.chart,
     volHtml + `<p class="sub">Volumen = Gewicht × Wiederholungen aller Arbeitssätze.</p>`);
 
+  // Trend pro Session
+  const tplsDone = state.templates.filter(t => state.workouts.some(w => w.tpl === t.id));
+  if (tplsDone.length) {
+    if (!tplsDone.some(t => t.id === ui.trSess)) ui.trSess = [...state.workouts].reverse().find(w => tplsDone.some(t => t.id === w.tpl))?.tpl || tplsDone[0].id;
+    h += sessionCard(ui.trSess);
+  }
+
   // Einzelne Übung
   const freq = {};
   for (const w of state.workouts) for (const e of w.exercises) if (working(e.sets).length) freq[e.ex] = (freq[e.ex] || 0) + 1;
@@ -559,6 +627,7 @@ function showSummary(w, fresh) {
   openDialog(`<h3>${fresh ? 'Training beendet 💪' : esc(w.name)}</h3>
     ${fresh ? `<p class="sub" style="margin:-8px 0 12px">${esc(w.name)} · ${fmtDate(w.start)}</p>` : ''}
     ${verdictBox(workoutVerdict(c))}
+    ${w.tpl && state.workouts.filter(x => x.tpl === w.tpl).length > 1 ? `<p class="sub" style="margin:12px 0 0"><b>Trend dieser Session</b> (Kraft):</p>${trendGrid(w.tpl, 'kraft', -1).replace(/data-action="seg"/g, 'data-action="trSessGo" data-tpl="' + w.tpl + '"')}` : ''}
     <div class="stats" style="margin:14px 0 4px">
       ${stat('Dauer', durShort(w.end - w.start))}
       ${stat('Volumen', vol(v), prevV ? pgDelta(v / prevV - 1) + ' zum letzten Mal' : '')}
@@ -674,6 +743,7 @@ Object.assign(actions, {
     _seg(el);
   },
   trGo(el) { closeDialog(); ui.tab = 'training'; ui.trEx = ui.trTpl = null; ui.trView = el.dataset.view || 'start'; render(); scrollTo(0, 0); },
+  trSessGo(el) { closeDialog(); ui.trSess = el.dataset.tpl; ui.trSessMetric = 'kraft'; ui.trRange = +el.dataset.val; ui.tab = 'training'; ui.trView = 'progress'; ui.trEx = ui.trTpl = null; render(); scrollTo(0, 0); },
   trResume() { ui.tab = 'training'; ui.trEx = ui.trTpl = null; render(); scrollTo(0, 0); },
   trStart(el) {
     const t = el.dataset.tpl && state.templates.find(x => x.id === el.dataset.tpl);
@@ -910,6 +980,7 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('change', e => {
+  if ('trsess' in e.target.dataset) { ui.trSess = e.target.value; render(); }
   if ('trchart' in e.target.dataset) { ui.trChartEx = e.target.value; ui.trMetric = null; render(); }
 });
 // Enter im Satzfeld springt zum nächsten Feld statt zu nichts

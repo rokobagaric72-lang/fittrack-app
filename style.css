@@ -376,3 +376,8 @@ body.has-live .toast { bottom: calc(env(safe-area-inset-bottom) + 122px); }
 .top .btn.small { white-space: nowrap; }
 .exhead { font-size: 20px; font-weight: 700; line-height: 1.25; }
 .pickfoot .row { align-items: stretch; }
+.trendgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.trendtile { border: 0; border-radius: 10px; background: var(--input); padding: 7px 2px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.trendtile span { font-size: 11px; color: var(--muted); font-weight: 700; }
+.trendtile b { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trendtile.on { background: var(--card); box-shadow: 0 0 0 2px var(--green) inset; }
