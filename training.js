@@ -130,6 +130,11 @@ function exHistory(exId) {
   }
   return out;
 }
+/** Verlauf für den Vergleich: bevorzugt dieselbe Vorlage (Rotation A/B), sonst alle. */
+function exHistoryFor(exId, tpl) {
+  const h = exHistory(exId), same = tpl ? h.filter(s => s.w.tpl === tpl) : [];
+  return same.length ? same : h;
+}
 const workoutVolume = w => w.exercises.reduce((a, e) => a + working(e.sets).reduce((b, s) => b + (s.kg || 0) * s.reps, 0), 0);
 const workoutSets = w => w.exercises.reduce((a, e) => a + working(e.sets).length, 0);
 const lastSetCount = exId => { const l = exHistory(exId).at(-1); return l ? Math.max(1, l.all.length) : 3; };
@@ -158,7 +163,8 @@ function compareWorkout(w) {
     const cur = sessionStats(e.ex, e.sets, bkg);
     if (!cur) return null;
     const h = exHistory(e.ex).filter(s => s.t < w.start);
-    const prev = h.at(-1) || null;
+    const same = w.tpl ? h.filter(s => s.w.tpl === w.tpl) : [];
+    const prev = (same.length ? same : h).at(-1) || null;
     let change = null, status = 'new';
     if (prev) {
       change = prev.e1rm > 0 ? cur.e1rm / prev.e1rm - 1 : (cur.reps - prev.reps) / Math.max(prev.reps, 1);
@@ -334,12 +340,14 @@ function viewTrStart() {
     `<button class="btn go" data-action="trStart">Leeres Training starten</button>`);
   const tpls = state.templates;
   const lastOf = id => state.workouts.filter(w => w.tpl === id).at(-1);
+  const lastTpl = [...state.workouts].reverse().find(w => tpls.some(t => t.id === w.tpl))?.tpl;
+  const nextId = lastTpl ? tpls[(tpls.findIndex(t => t.id === lastTpl) + 1) % tpls.length].id : null;
   h += card('Meine Vorlagen', 'var(--text)', ico.list,
     (tpls.length ? `<div class="list">${tpls.map(t => {
       const l = lastOf(t.id);
       return `<div class="li tpl">
         <button class="grow tplbody" data-action="trTplEdit" data-id="${t.id}">
-          <b>${esc(t.name)}</b>
+          <b>${esc(t.name)}</b>${t.id === nextId ? ' <span class="tagnew">Als Nächstes</span>' : ''}
           <div class="sub">${t.exercises.map(e => `${e.sets} × ${esc(exById(e.ex).name)}`).join(' · ') || 'Keine Übungen'}</div>
           <div class="sub">${l ? 'Zuletzt ' + relDays(l.start) : 'Noch nie gemacht'}</div>
         </button>
@@ -365,7 +373,7 @@ function viewActive() {
   </section>`;
   if (!a.exercises.length) h += `<div class="empty">Füge deine erste Übung hinzu.</div>`;
   a.exercises.forEach((e, ei) => {
-    const ex = exById(e.ex), last = exHistory(e.ex).at(-1), prev = last?.all || [];
+    const ex = exById(e.ex), last = exHistoryFor(e.ex, a.tpl).at(-1), prev = last?.all || [];
     let n = 0;
     h += `<section class="card wk-ex">
       <div class="wk-exhead"><button class="wk-exname" data-action="trExMenu" data-ei="${ei}">${esc(ex.name)}</button>
@@ -561,7 +569,7 @@ function showSummary(w, fresh) {
         ${r.prs.length ? `<span class="prbadge">🏆 ${r.prs.join(', ')}</span>` : ''}
         <div class="sub">${r.prev ? `Letztes Mal: ${setText(r.ex, r.prev.best)} → heute: <b>${setText(r.ex, r.cur.best)}</b>` : `Heute: <b>${setText(r.ex, r.cur.best)}</b> · erstes Mal`}</div></div>
         <div>${r.change != null ? pgDelta(r.change) : '<span class="tagnew">neu</span>'}</div></div>`).join('')}</div>
-    <p class="sub">Vergleich: bester Satz (geschätztes 1RM) gegenüber dem letzten Mal, an dem du die Übung gemacht hast.</p>
+    <p class="sub">Vergleich: bester Satz (geschätztes 1RM) gegenüber dem letzten Mal in derselben Vorlage bzw. Rotation (sonst dem letzten Mal überhaupt).</p>
     <div style="height:8px"></div>
     <button class="btn go" data-action="trGo" data-view="progress">Fortschritt-Graphen ansehen</button>
     ${w.tpl && state.templates.some(t => t.id === w.tpl)
@@ -597,7 +605,7 @@ const getSet = el => {
   const e = state.active?.exercises[+el.dataset.ei];
   return [e, e?.sets[+el.dataset.si], +el.dataset.si];
 };
-const prevSet = (e, si) => exHistory(e.ex).at(-1)?.all[si];
+const prevSet = (e, si) => exHistoryFor(e.ex, state.active?.tpl).at(-1)?.all[si];
 
 // Pausen-Timer & Live-Leiste
 let actx;
@@ -914,15 +922,24 @@ document.addEventListener('keydown', e => {
 
 // ============ Trainings-Import (fügt hinzu, ersetzt nichts) ============
 function importTraining(data) {
-  const has = (list, id) => list.some(x => x.id === id);
-  const ex = (data.customEx || []).filter(e => !has(state.customEx, e.id));
-  const tp = (data.templates || []).filter(t => !has(state.templates, t.id));
-  const ws = (data.workouts || []).filter(w => !has(state.workouts, w.id));
-  if (!ex.length && !tp.length && !ws.length) return toast('Schon importiert ✓');
-  if (!confirm(`${ws.length} Trainings, ${tp.length} Vorlagen und ${ex.length} Übungen hinzufügen? Deine anderen Daten bleiben erhalten.`)) return;
-  state.customEx.push(...ex);
-  state.templates.push(...tp);
-  state.workouts.push(...ws);
+  const upsert = (list, items) => {
+    let added = 0;
+    for (const it of items || []) {
+      const i = list.findIndex(x => x.id === it.id);
+      if (i < 0) { list.push(it); added++; } else list[i] = it;
+    }
+    return added;
+  };
+  const n = (data.workouts || []).length, t = (data.templates || []).length;
+  if (!confirm(`${n} Trainings und ${t} Vorlagen übernehmen? Gleiche Einträge aus einem früheren Import werden aktualisiert, deine anderen Daten bleiben erhalten.`)) return;
+  const drop = new Set(data.removeTemplates || []);
+  state.templates = state.templates.filter(x => !drop.has(x.id));
+  upsert(state.customEx, data.customEx);
+  upsert(state.templates, data.templates);
+  upsert(state.workouts, data.workouts);
+  // Reihenfolge der importierten Vorlagen übernehmen (wichtig für die Rotation)
+  const order = (data.templates || []).map(x => x.id);
+  state.templates.sort((a, b) => (order.includes(a.id) ? order.indexOf(a.id) : 99) - (order.includes(b.id) ? order.indexOf(b.id) : 99));
   state.workouts.sort((a, b) => a.start - b.start);
   ui.tab = 'training'; ui.trView = 'start'; ui.trEx = ui.trTpl = null;
   save(); render(); scrollTo(0, 0);
