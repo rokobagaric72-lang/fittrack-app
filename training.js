@@ -93,8 +93,8 @@ function relDays(t) {
   const n = dayIndex() - dayIndex(new Date(t));
   return n <= 0 ? 'heute' : n === 1 ? 'gestern' : `vor ${n} Tagen`;
 }
-const setText = (ex, s) => ex.kind === 'bw' ? (s.kg ? `+${kgv(s.kg)} kg × ${s.reps}` : `${s.reps} Wdh`) : `${kgv(s.kg) || 0} kg × ${s.reps}`;
-const setShort = (ex, s) => ex.kind === 'bw' ? (s.kg ? `+${kgv(s.kg)} × ${s.reps}` : `${s.reps} Wdh`) : `${kgv(s.kg) || 0} × ${s.reps}`;
+const setText = (ex, s) => ex.kind === 'r' ? `${s.reps} Wdh` : ex.kind === 'bw' ? (s.kg ? `+${kgv(s.kg)} kg × ${s.reps}` : `${s.reps} Wdh`) : `${kgv(s.kg) || 0} kg × ${s.reps}`;
+const setShort = (ex, s) => ex.kind === 'r' ? `${s.reps} Wdh` : ex.kind === 'bw' ? (s.kg ? `+${kgv(s.kg)} × ${s.reps}` : `${s.reps} Wdh`) : `${kgv(s.kg) || 0} × ${s.reps}`;
 
 function bodyKg() {
   const w = [...state.weights].sort((a, b) => a.t.localeCompare(b.t)).at(-1);
@@ -111,7 +111,7 @@ function sessionStats(exId, sets, bkg = bodyKg()) {
   let best = ws[0], score = -1, maxKg = 0, volume = 0, reps = 0, totalReps = 0;
   for (const s of ws) {
     const load = (s.kg || 0) + (ex.kind === 'bw' ? bkg : 0);
-    const sc = load > 0 ? e1rm(load, s.reps) : 0;
+    const sc = ex.kind === 'r' ? s.reps : load > 0 ? e1rm(load, s.reps) : 0;
     if (sc > score || (sc === score && s.reps > best.reps)) { score = sc; best = s; }
     maxKg = Math.max(maxKg, s.kg || 0);
     volume += (s.kg || 0) * s.reps;
@@ -225,7 +225,7 @@ const METRICS = {
   volume: ['Volumen', s => s.volume, v => vol(v), 'Gewicht × Wiederholungen, alle Arbeitssätze zusammen'],
   reps: ['Max Wdh', s => s.reps, v => int(v) + ' Wdh', 'Meiste Wiederholungen in einem Satz'],
 };
-const metricFor = ex => ui.trMetric && METRICS[ui.trMetric] ? ui.trMetric : ex.kind === 'bw' ? 'reps' : 'e1rm';
+const metricFor = ex => ui.trMetric && METRICS[ui.trMetric] ? ui.trMetric : ex.kind === 'w' ? 'e1rm' : 'reps';
 
 // ============ Diagramme ============
 let chartSeq = 0;
@@ -351,6 +351,7 @@ function viewTrStart() {
   h += card('Pausen-Timer', 'var(--text)', ico.clock,
     seg('trRest', [[0, 'Aus'], [60, '1:00'], [90, '1:30'], [120, '2:00'], [180, '3:00'], [240, '4:00']], state.trRest) +
     `<p class="sub">Startet automatisch, wenn du einen Satz abhakst.</p>`);
+  h += `<label class="btn sec">Trainings aus Datei importieren<input type="file" accept="application/json,.json" data-file="backup" hidden></label>`;
   return { html: h };
 }
 
@@ -370,14 +371,14 @@ function viewActive() {
       <div class="wk-exhead"><button class="wk-exname" data-action="trExMenu" data-ei="${ei}">${esc(ex.name)}</button>
         <button class="more" data-action="trExMenu" data-ei="${ei}" aria-label="Optionen">•••</button></div>
       <div class="sub">${last ? `Letztes Mal ${relDays(last.t)} · bester Satz <b>${setText(ex, last.best)}</b>` : 'Neue Übung – heute legst du die Basis.'}</div>
-      <div class="setrow head"><span>Satz</span><span>Vorher</span><span>${ex.kind === 'bw' ? '+kg' : 'kg'}</span><span>Wdh</span><span></span><span></span></div>
+      <div class="setrow head"><span>Satz</span><span>Vorher</span><span>${ex.kind === 'bw' ? '+kg' : ex.kind === 'r' ? '' : 'kg'}</span><span>Wdh</span><span></span><span></span></div>
       ${e.sets.map((s, si) => {
         const p = prev[si], label = s.type === 'w' ? 'W' : ++n;
         const d = `data-ei="${ei}" data-si="${si}"`;
         return `<div class="setrow ${s.done ? 'done' : ''}">
           <button class="setno ${s.type === 'w' ? 'w' : ''}" data-action="trSetType" ${d} aria-label="Satzart wechseln">${label}</button>
           <button class="prev" data-action="trFillPrev" ${d} ${p ? '' : 'disabled'}>${p ? setShort(ex, p) : '–'}</button>
-          <input data-wset="${ei}:${si}:kg" inputmode="decimal" value="${kgv(s.kg)}" placeholder="${p ? kgv(p.kg) || (ex.kind === 'bw' ? '0' : '') : ''}" aria-label="Gewicht">
+          ${ex.kind === 'r' ? '<span class="sub" style="text-align:center">max</span>' : `<input data-wset="${ei}:${si}:kg" inputmode="decimal" value="${kgv(s.kg)}" placeholder="${p ? kgv(p.kg) || (ex.kind === 'bw' ? '0' : '') : ''}" aria-label="Gewicht">`}
           <input data-wset="${ei}:${si}:reps" inputmode="numeric" value="${s.reps ?? ''}" placeholder="${p?.reps ?? ''}" aria-label="Wiederholungen">
           <button class="tick" data-action="trTick" ${d} aria-label="${s.done ? 'Satz zurücknehmen' : 'Satz abhaken'}">${ico.check}</button>
           <button class="x" data-action="trDelSet" ${d} aria-label="Satz löschen">×</button>
@@ -481,7 +482,7 @@ function viewTrProgress() {
 function viewExercise(id) {
   const ex = exById(id), h0 = exHistory(id), metric = metricFor(ex);
   const back = `<button class="btn small sec" data-action="trBack">‹ Zurück</button>`;
-  const head = `<section class="card"><div class="exhead">${esc(ex.name)}</div><div class="sub">${ex.cat}${ex.kind === 'bw' ? ' · Körpergewicht' : ''}</div>`;
+  const head = `<section class="card"><div class="exhead">${esc(ex.name)}</div><div class="sub">${ex.cat}${ex.kind === 'bw' ? ' · Körpergewicht' : ex.kind === 'r' ? ' · nur Wiederholungen' : ''}</div>`;
   if (!h0.length) return { title: 'Übung', action: back, html: head + `<div class="empty">Diese Übung hast du noch nicht gemacht.</div></section>` };
   const C = exChart(id, ui.trRange, metric);
   let h = head + `<div style="margin-top:12px">${seg('trRange', RANGES, ui.trRange)}</div>
@@ -491,7 +492,7 @@ function viewExercise(id) {
   const best = k => h0.reduce((a, s) => s[k] > a[k] ? s : a);
   const b1 = best('e1rm'), bk = best('maxKg'), bv = best('volume'), br = best('reps');
   h += card('Rekorde', 'var(--gold)', ico.trophy, `<div class="stats">
-    ${ex.kind !== 'bw' || b1.e1rm ? stat('1RM (geschätzt)', nf(b1.e1rm, 1) + ' kg', fmtDate(b1.t)) : ''}
+    ${ex.kind === 'w' ? stat('1RM (geschätzt)', nf(b1.e1rm, 1) + ' kg', fmtDate(b1.t)) : ''}
     ${stat('Max. Gewicht', kgv(bk.maxKg) ? kgv(bk.maxKg) + ' kg' : '–', bk.maxKg ? fmtDate(bk.t) : '')}
     ${stat('Max. Volumen', vol(bv.volume), fmtDate(bv.t))}
     ${stat('Max. Wdh', br.reps, fmtDate(br.t))}
@@ -529,7 +530,7 @@ function openPicker(forWhat, preselect = []) {
   const exs = allEx();
   const recent = [...new Set(state.workouts.slice(-8).reverse().flatMap(w => w.exercises.map(e => e.ex)))].slice(0, 8);
   const item = e => `<label class="pick" data-name="${esc(e.name.toLowerCase())}"><input type="${multi ? 'checkbox' : 'radio'}" name="ex" value="${e.id}" ${preselect.includes(e.id) ? 'checked' : ''}>
-    <span>${esc(e.name)}${e.kind === 'bw' ? ' <i>Körpergewicht</i>' : ''}</span></label>`;
+    <span>${esc(e.name)}${e.kind === 'bw' ? ' <i>Körpergewicht</i>' : e.kind === 'r' ? ' <i>nur Wdh</i>' : ''}</span></label>`;
   const groups = [
     ...(recent.length ? [['Zuletzt gemacht', recent.map(exById)]] : []),
     ...EX_CATS.map(c => [c, exs.filter(e => e.cat === c).sort((a, b) => a.name.localeCompare(b.name, 'de'))]),
@@ -680,7 +681,7 @@ Object.assign(actions, {
       <h3>Eigene Übung</h3>
       <label class="f">Name<input name="name" required placeholder="z. B. Schrägbank an der Multipresse"></label>
       <label class="f">Muskelgruppe<select name="cat">${EX_CATS.map(c => `<option>${c}</option>`).join('')}</select></label>
-      <label class="f">Art<select name="kind"><option value="w">Gewicht + Wiederholungen</option><option value="bw">Körpergewicht (+ Zusatzgewicht)</option></select></label>
+      <label class="f">Art<select name="kind"><option value="w">Gewicht + Wiederholungen</option><option value="bw">Körpergewicht (+ Zusatzgewicht)</option><option value="r">Nur Wiederholungen (z. B. Maschine auf max)</option></select></label>
       <button class="btn">Speichern</button>
       <button type="button" class="btn sec" data-action="trPick" data-for="${ui.pickFor || 'active'}">Zurück</button>
     </form>`);
@@ -736,11 +737,11 @@ Object.assign(actions, {
     if (s.kg == null && p) s.kg = p.kg;
     if (!s.reps && p?.reps) s.reps = p.reps;
     if (!s.reps) return toast('Bitte Wiederholungen eintragen');
-    if (ex.kind !== 'bw' && !s.kg) return toast('Bitte Gewicht eintragen');
+    if (ex.kind === 'w' && !s.kg) return toast('Bitte Gewicht eintragen');
     unlockAudio();
     // Rekord? (gegen alle früheren Einheiten und die anderen Sätze heute)
     if (s.type !== 'w') {
-      const bkg = bodyKg(), score = x => e1rm((x.kg || 0) + (ex.kind === 'bw' ? bkg : 0), x.reps);
+      const bkg = bodyKg(), score = x => ex.kind === 'r' ? x.reps : e1rm((x.kg || 0) + (ex.kind === 'bw' ? bkg : 0), x.reps);
       const best = Math.max(0, ...exHistory(e.ex).map(h => h.e1rm), ...working(e.sets.filter(x => x.done)).map(score));
       if (best > 0 && score(s) > best + 0.01) setTimeout(() => toast(`🏆 Neuer Rekord: ${exById(e.ex).name} ${setText(ex, s)}`), 50);
     }
@@ -910,3 +911,20 @@ document.addEventListener('keydown', e => {
   const all = [...document.querySelectorAll('[data-wset]')], i = all.indexOf(e.target);
   (all[i + 1] || e.target).focus();
 });
+
+// ============ Trainings-Import (fügt hinzu, ersetzt nichts) ============
+function importTraining(data) {
+  const has = (list, id) => list.some(x => x.id === id);
+  const ex = (data.customEx || []).filter(e => !has(state.customEx, e.id));
+  const tp = (data.templates || []).filter(t => !has(state.templates, t.id));
+  const ws = (data.workouts || []).filter(w => !has(state.workouts, w.id));
+  if (!ex.length && !tp.length && !ws.length) return toast('Schon importiert ✓');
+  if (!confirm(`${ws.length} Trainings, ${tp.length} Vorlagen und ${ex.length} Übungen hinzufügen? Deine anderen Daten bleiben erhalten.`)) return;
+  state.customEx.push(...ex);
+  state.templates.push(...tp);
+  state.workouts.push(...ws);
+  state.workouts.sort((a, b) => a.start - b.start);
+  ui.tab = 'training'; ui.trView = 'start'; ui.trEx = ui.trTpl = null;
+  save(); render(); scrollTo(0, 0);
+  toast('Importiert ✓');
+}

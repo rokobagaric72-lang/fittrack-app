@@ -1158,6 +1158,7 @@ async function importBackup(input) {
   if (!file) return;
   let data;
   try { data = JSON.parse(await file.text()); } catch { return toast('Das ist keine gültige Backup-Datei'); }
+  if (data?.app === 'FitTrack' && data.kind === 'training-import') return importTraining(data);
   if (data?.app !== 'FitTrack' || !data.state) return toast('Das ist kein FitTrack-Backup');
   if (!confirm(`Backup vom ${new Date(data.exported).toLocaleDateString('de-DE')} wiederherstellen? Die aktuellen Daten auf diesem Gerät werden ersetzt.`)) return;
   try {
