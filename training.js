@@ -587,7 +587,8 @@ function viewTplEdit() {
   h += card('Übungen', 'var(--text)', ico.list, t.exercises.length ? `<div class="list">${t.exercises.map((e, i) => `
     <div class="li"><div class="grow"><b>${esc(exById(e.ex).name)}</b><div class="sub">${exById(e.ex).cat}</div></div>
       <div class="stepper"><button data-action="trTplSets" data-i="${i}" data-d="-1" aria-label="Weniger Sätze">−</button><span>${e.sets}</span><button data-action="trTplSets" data-i="${i}" data-d="1" aria-label="Mehr Sätze">+</button></div>
-      <button class="x" data-action="trTplMove" data-i="${i}" aria-label="Nach oben" ${i ? '' : 'disabled'}>↑</button>
+      <button class="x" data-action="trTplMove" data-i="${i}" data-d="-1" aria-label="Nach oben" ${i ? '' : 'disabled'}>↑</button>
+      <button class="x" data-action="trTplMove" data-i="${i}" data-d="1" aria-label="Nach unten" ${i < t.exercises.length - 1 ? '' : 'disabled'}>↓</button>
       <button class="x" data-action="trTplDel" data-i="${i}" aria-label="Entfernen">×</button>
     </div>`).join('')}</div><p class="sub">Zahl = Anzahl Sätze</p>` : `<div class="empty small">Noch keine Übungen.</div>`);
   h += `<button class="btn sec" data-action="trPick" data-for="tpl">+ Übungen hinzufügen</button>
@@ -902,8 +903,8 @@ Object.assign(actions, {
     render();
   },
   trTplMove(el) {
-    const l = ui.trTpl.exercises, i = +el.dataset.i;
-    if (i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]];
+    const l = ui.trTpl.exercises, i = +el.dataset.i, j = i + (+el.dataset.d || -1);
+    if (j >= 0 && j < l.length) [l[i], l[j]] = [l[j], l[i]];
     render();
   },
   trTplDel(el) { ui.trTpl.exercises.splice(+el.dataset.i, 1); render(); },
