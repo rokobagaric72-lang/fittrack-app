@@ -132,7 +132,7 @@ function exHistory(exId) {
 }
 /** Verlauf für den Vergleich: bevorzugt dieselbe Vorlage (Rotation A/B), sonst alle. */
 function exHistoryFor(exId, tpl) {
-  const h = exHistory(exId), same = tpl ? h.filter(s => s.w.tpl === tpl) : [];
+  const h = exHistory(exId).filter(s => s.w.id !== state.active?.id), same = tpl ? h.filter(s => s.w.tpl === tpl) : [];
   return same.length ? same : h;
 }
 const workoutVolume = w => w.exercises.reduce((a, e) => a + working(e.sets).reduce((b, s) => b + (s.kg || 0) * s.reps, 0), 0);
@@ -427,7 +427,7 @@ function viewActive() {
   const volume = a.exercises.reduce((n, e) => n + e.sets.filter(s => s.done && s.type !== 'w').reduce((m, s) => m + (s.kg || 0) * (s.reps || 0), 0), 0);
   let h = `<section class="card wk-head">
     <input class="wk-name" data-wname value="${esc(a.name)}" aria-label="Name des Trainings">
-    <div class="wk-meta"><span>${ico.clock}<b data-elapsed>${dur(Date.now() - a.start)}</b></span><span>${vol(volume)}</span><span>${doneSets} ${doneSets === 1 ? 'Satz' : 'Sätze'}</span></div>
+    <div class="wk-meta"><span>${ico.clock}${a.editing ? `<b>${fmtDate(a.start)}</b>` : `<b data-elapsed>${dur(Date.now() - a.start)}</b>`}</span><span>${vol(volume)}</span><span>${doneSets} ${doneSets === 1 ? 'Satz' : 'Sätze'}</span></div>
   </section>`;
   if (!a.exercises.length) h += `<div class="empty">Füge deine erste Übung hinzu.</div>`;
   a.exercises.forEach((e, ei) => {
@@ -455,9 +455,9 @@ function viewActive() {
   });
   h += `<button class="btn" data-action="trPick" data-for="active">+ Übungen hinzufügen</button>
     <button class="btn go" data-action="trFinish">Training beenden</button>
-    <button class="btn danger-btn" data-action="trDiscard">Training abbrechen</button>
+    <button class="btn danger-btn" data-action="trDiscard">${a.editing ? 'Änderungen verwerfen' : 'Training abbrechen'}</button>
     <p class="sub" style="text-align:center;margin:0">Tipp: Auf die Satznummer tippen = Aufwärmsatz (W). Auf „Vorher“ tippen übernimmt die Werte vom letzten Mal.</p>`;
-  return { html: h, title: 'Training', action: `<button class="btn small go" data-action="trFinish">Beenden</button>` };
+  return { html: h, title: a.editing ? 'Bearbeiten' : 'Training', action: `<button class="btn small go" data-action="trFinish">${a.editing ? 'Speichern' : 'Beenden'}</button>` };
 }
 
 function viewTrHistory() {
@@ -644,7 +644,8 @@ function showSummary(w, fresh) {
     ${w.tpl && state.templates.some(t => t.id === w.tpl)
       ? `<button class="btn sec" data-action="trSaveTpl" data-id="${w.id}" data-update="1">Vorlage mit diesem Training aktualisieren</button>`
       : `<button class="btn sec" data-action="trSaveTpl" data-id="${w.id}">Als Vorlage speichern</button>`}
-    ${fresh ? '' : `<button class="btn sec" data-action="trRepeat" data-id="${w.id}">Nochmal machen</button>
+    ${fresh ? '' : `<button class="btn sec" data-action="trEditWorkout" data-id="${w.id}">Training bearbeiten</button>
+      <button class="btn sec" data-action="trRepeat" data-id="${w.id}">Nochmal machen</button>
       <button class="btn danger-btn" data-action="trDelWorkout" data-id="${w.id}">Training löschen</button>`}
     <button class="btn sec" data-action="close">${fresh ? 'Fertig' : 'Schließen'}</button>`);
 }
@@ -722,7 +723,7 @@ function updateLive() {
     bar.querySelector('.fill').style.width = Math.max(0, left / ui.rest.total * 100) + '%';
   }
   if (mode === 'away') bar.querySelector('[data-livename]').textContent = a.name;
-  if (a) document.querySelectorAll('[data-elapsed]').forEach(el => { el.textContent = dur(now - a.start); });
+  if (a && !a.editing) document.querySelectorAll('[data-elapsed]').forEach(el => { el.textContent = dur(now - a.start); });
 }
 setInterval(() => {
   if (ui.rest && ui.rest.end <= Date.now()) {
@@ -830,7 +831,7 @@ Object.assign(actions, {
       if (best > 0 && score(s) > best + 0.01) setTimeout(() => toast(`🏆 Neuer Rekord: ${exById(e.ex).name} ${setText(ex, s)}`), 50);
     }
     s.done = true;
-    startRest();
+    if (!state.active.editing) startRest();
     save(); render();
   },
   trRestAdj(el) {
@@ -841,7 +842,7 @@ Object.assign(actions, {
   },
   trRestSkip() { ui.rest = null; updateLive(); },
   trDiscard() {
-    if (!confirm('Training abbrechen? Alle Eingaben dieses Trainings gehen verloren.')) return;
+    if (!confirm(state.active?.editing ? 'Änderungen verwerfen? Das gespeicherte Training bleibt wie vorher.' : 'Training abbrechen? Alle Eingaben dieses Trainings gehen verloren.')) return;
     state.active = null; ui.rest = null;
     save(); render(); toast('Training verworfen');
   },
@@ -853,13 +854,24 @@ Object.assign(actions, {
       return;
     }
     const open = a.exercises.reduce((n, e) => n + e.sets.filter(s => !s.done).length, 0);
-    if (!confirm(open ? `${open} nicht abgehakte ${open === 1 ? 'Satz wird' : 'Sätze werden'} nicht gespeichert. Training beenden?` : 'Training beenden und speichern?')) return;
-    const w = { id: a.id, name: a.name.trim() || defaultName(), tpl: a.tpl, start: a.start, end: Date.now(), exercises };
+    if (!confirm(open ? `${open} nicht abgehakte ${open === 1 ? 'Satz wird' : 'Sätze werden'} nicht gespeichert. ${a.editing ? 'Änderungen speichern' : 'Training beenden'}?` : a.editing ? 'Änderungen speichern?' : 'Training beenden und speichern?')) return;
+    const w = { id: a.id, name: a.name.trim() || defaultName(), tpl: a.tpl, start: a.start, end: a.editing ? a.end : Date.now(), exercises };
+    state.workouts = state.workouts.filter(x => x.id !== w.id);
     state.workouts.push(w);
     state.workouts.sort((x, y) => x.start - y.start);
     state.active = null; ui.rest = null;
     save(); render(); scrollTo(0, 0);
-    showSummary(w, true);
+    showSummary(w, !a.editing);
+    if (a.editing) toast('Training aktualisiert ✓');
+  },
+  trEditWorkout(el) {
+    const w = state.workouts.find(x => x.id === el.dataset.id);
+    if (!w) return;
+    if (state.active) return toast('Beende zuerst das laufende Training');
+    state.active = { ...JSON.parse(JSON.stringify(w)), editing: true,
+      exercises: w.exercises.map(e => ({ id: uid(), ex: e.ex, sets: e.sets.map(s => ({ ...s, done: true })) })) };
+    ui.rest = null; ui.trEx = ui.trTpl = null; ui.tab = 'training';
+    closeDialog(); save(); render(); scrollTo(0, 0);
   },
   trWorkout(el) {
     const w = state.workouts.find(x => x.id === el.dataset.id);
