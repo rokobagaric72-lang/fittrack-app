@@ -1009,6 +1009,8 @@ function importTraining(data) {
   if (!confirm(`${n} Trainings und ${t} Vorlagen übernehmen? Gleiche Einträge aus einem früheren Import werden aktualisiert, deine anderen Daten bleiben erhalten.`)) return;
   const drop = new Set(data.removeTemplates || []);
   state.templates = state.templates.filter(x => !drop.has(x.id));
+  const dropW = new Set(data.removeWorkouts || []);
+  state.workouts = state.workouts.filter(x => !dropW.has(x.id));
   upsert(state.customEx, data.customEx);
   upsert(state.templates, data.templates);
   upsert(state.workouts, data.workouts);
