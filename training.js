@@ -444,7 +444,7 @@ function viewActive() {
         return `<div class="setrow ${s.done ? 'done' : ''}">
           <button class="setno ${s.type === 'w' ? 'w' : ''}" data-action="trSetType" ${d} aria-label="Satzart wechseln">${label}</button>
           <button class="prev" data-action="trFillPrev" ${d} ${p ? '' : 'disabled'}>${p ? setShort(ex, p) : '–'}</button>
-          ${ex.kind === 'r' ? '<span class="sub" style="text-align:center">max</span>' : `<input data-wset="${ei}:${si}:kg" inputmode="decimal" value="${kgv(s.kg)}" placeholder="${p ? kgv(p.kg) || (ex.kind === 'bw' ? '0' : '') : ''}" aria-label="Gewicht">`}
+          ${ex.kind === 'r' ? '<span class="sub" style="text-align:center">max</span>' : `<input data-wset="${ei}:${si}:kg" inputmode="decimal" value="${s.kg == null ? "" : String(s.kg).replace(".", ",")}" placeholder="${p ? kgv(p.kg) || (ex.kind === 'bw' ? '0' : '') : ''}" aria-label="Gewicht">`}
           <input data-wset="${ei}:${si}:reps" inputmode="numeric" value="${s.reps ?? ''}" placeholder="${p?.reps ?? ''}" aria-label="Wiederholungen">
           <button class="tick" data-action="trTick" ${d} aria-label="${s.done ? 'Satz zurücknehmen' : 'Satz abhaken'}">${ico.check}</button>
           <button class="x" data-action="trDelSet" ${d} aria-label="Satz löschen">×</button>
