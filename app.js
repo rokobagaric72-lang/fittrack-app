@@ -763,7 +763,9 @@ function viewProfile(I) {
     `<p class="sub">„Automatisch“ folgt der Einstellung deines iPhones.</p>` +
     `<label class="f" style="margin:14px 0 6px">🎄 Weihnachtsdesign</label>` +
     seg('xmas', [['auto', 'Automatisch'], ['on', 'An'], ['off', 'Aus']], getXmas()) +
-    `<p class="sub">Automatisch: vom 1. Dezember bis 6. Januar mit Schnee, Lichterkette und Weihnachtsversen.</p>`);
+    `<p class="sub">Automatisch: vom 1. Dezember bis 6. Januar mit Schnee, Lichterkette und Weihnachtsversen.</p>` +
+    `<button class="btn sec" style="margin-top:14px" data-action="forceUpdate">🔄 App aktualisieren</button>` +
+    `<p class="sub">Version ${APP_VERSION} – lädt die neueste Version, deine Daten bleiben.</p>`);
   if (!state.profile) h += `<section class="card"><b>Willkommen!</b><p class="small muted">Ein paar Angaben für deinen Kalorienbedarf. Du kannst alles später ändern.</p></section>`;
   h += `<form class="card" data-form="profile" autocomplete="off">
     <h2>Über dich</h2>
@@ -1234,4 +1236,12 @@ async function init() {
   }
 }
 // training.js wird nach app.js geladen, darum erst starten, wenn alles da ist
+const APP_VERSION = 16;
+actions.forceUpdate = async () => {
+  try {
+    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+  } catch (e) {}
+  location.replace(location.pathname + '?v=' + Date.now());
+};
 document.addEventListener('DOMContentLoaded', init);

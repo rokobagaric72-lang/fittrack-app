@@ -1,5 +1,5 @@
 // Offline-Unterstützung: erst Netz (für Updates), sonst Cache.
-const CACHE = 'fittrack-v15';
+const CACHE = 'fittrack-v16';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'training.js', 'xmas.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
