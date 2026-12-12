@@ -13,7 +13,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <script>try { var t = localStorage.getItem('fittrack-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <script>try { var t = localStorage.getItem('fittrack-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    var x = localStorage.getItem('fittrack-xmas') || 'auto', d = new Date();
+    if (x === 'on' || (x === 'auto' && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)))) document.documentElement.classList.add('xmas'); } catch (e) {}</script>
   <link rel="stylesheet" href="style.css">
   <title>FitTrack</title>
 </head>
@@ -52,5 +54,6 @@
   <dialog id="dlg"></dialog>
   <script src="app.js"></script>
   <script src="training.js"></script>
+  <script src="xmas.js"></script>
 </body>
 </html>

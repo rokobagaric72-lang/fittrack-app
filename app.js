@@ -460,7 +460,7 @@ function checklist(kind, key, items, opts = {}) {
 // ============ Ansichten ============
 function viewHome(I) {
   const name = state.profile?.name ? ', ' + esc(state.profile.name) : '';
-  let h = `<section class="hero">
+  let h = isXmas() ? xmasHero(name) : `<section class="hero">
       <div class="hero-greet">${greeting()}${name}!</div>
       ${verse(verseOfDay(), 'big-verse')}
       <div class="hero-sub">Vers des Tages</div>
@@ -760,7 +760,10 @@ function viewProfile(I) {
   const opt = (v, l, cur) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`;
   let h = card('Darstellung', 'var(--gold)', ico.sun,
     seg('theme', [['auto', 'Automatisch'], ['light', '☀️ Hell'], ['dark', '🌙 Dunkel']], getTheme()) +
-    `<p class="sub">„Automatisch“ folgt der Einstellung deines iPhones.</p>`);
+    `<p class="sub">„Automatisch“ folgt der Einstellung deines iPhones.</p>` +
+    `<label class="f" style="margin:14px 0 6px">🎄 Weihnachtsdesign</label>` +
+    seg('xmas', [['auto', 'Automatisch'], ['on', 'An'], ['off', 'Aus']], getXmas()) +
+    `<p class="sub">Automatisch: vom 1. Dezember bis 6. Januar mit Schnee, Lichterkette und Weihnachtsversen.</p>`);
   if (!state.profile) h += `<section class="card"><b>Willkommen!</b><p class="small muted">Ein paar Angaben für deinen Kalorienbedarf. Du kannst alles später ändern.</p></section>`;
   h += `<form class="card" data-form="profile" autocomplete="off">
     <h2>Über dich</h2>

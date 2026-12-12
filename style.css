@@ -381,3 +381,110 @@ body.has-live .toast { bottom: calc(env(safe-area-inset-bottom) + 122px); }
 .trendtile span { font-size: 11px; color: var(--muted); font-weight: 700; }
 .trendtile b { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .trendtile.on { background: var(--card); box-shadow: 0 0 0 2px var(--green) inset; }
+
+/* ============ Weihnachtsdesign (html.xmas) ============ */
+:root.xmas {
+  --bg: #f3ebdc; --card: #fffaf1; --text: #1c2a22; --muted: #7a6e5b; --sep: #eadcc4; --input: #f2e6d2;
+  --tabbg: rgba(250, 244, 233, 0.93); --accent: #a51d24; --on-accent: #fff; --gold: #b8841c; --gold-soft: rgba(184, 132, 28, 0.13);
+  --green: #23824b; --red: #c62f3a; --blue: #2b6cb0; --hero-1: #0e3b29; --hero-2: #1c5f40; --snow: 168, 186, 210;
+}
+:root.xmas[data-theme="dark"] {
+  --bg: #08130e; --card: #11211a; --text: #f5efe2; --muted: #a59e8b; --sep: #1f3429; --input: #1a2d23;
+  --tabbg: rgba(10, 22, 16, 0.93); --accent: #e3b552; --on-accent: #1a1406; --gold: #e3b552; --gold-soft: rgba(227, 181, 82, 0.12);
+  --green: #4cc27e; --red: #ff6b6b; --blue: #7ab8ff; --hero-1: #0f3527; --hero-2: #06190f; --snow: 255, 255, 255;
+}
+@media (prefers-color-scheme: dark) {
+  :root.xmas:not([data-theme="light"]) {
+    --bg: #08130e; --card: #11211a; --text: #f5efe2; --muted: #a59e8b; --sep: #1f3429; --input: #1a2d23;
+    --tabbg: rgba(10, 22, 16, 0.93); --accent: #e3b552; --on-accent: #1a1406; --gold: #e3b552; --gold-soft: rgba(227, 181, 82, 0.12);
+    --green: #4cc27e; --red: #ff6b6b; --blue: #7ab8ff; --hero-1: #0f3527; --hero-2: #06190f; --snow: 255, 255, 255;
+  }
+}
+.xmas body {
+  background:
+    radial-gradient(120% 50% at 50% -10%, rgba(227, 181, 82, 0.16), transparent 60%),
+    radial-gradient(80% 40% at 100% 100%, rgba(35, 130, 75, 0.10), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+#snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 4; }
+
+/* Lichterkette */
+#garland { position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; height: 34px; max-width: 680px; margin: 0 auto; pointer-events: none; z-index: 3; }
+#garland svg { width: 100%; height: 100%; overflow: visible; }
+.xlight { animation: xtwinkle 1.8s ease-in-out infinite alternate; }
+.xlight ellipse { filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 9px var(--c)); }
+@keyframes xtwinkle { 0% { opacity: 0.45; } 60% { opacity: 1; } 100% { opacity: 0.85; } }
+.xmas .top { margin-top: 30px; }
+
+/* Goldenes Kreuz statt Balken vor dem Titel */
+.xmas .top h1::before {
+  width: 16px; height: 26px; border-radius: 0; background: linear-gradient(var(--gold), #f3d58f);
+  clip-path: polygon(38% 0, 62% 0, 62% 26%, 100% 26%, 100% 44%, 62% 44%, 62% 100%, 38% 100%, 38% 44%, 0 44%, 0 26%, 38% 26%);
+  filter: drop-shadow(0 0 6px rgba(227, 181, 82, 0.6));
+}
+
+/* Karten mit feinem Weihnachtsband */
+.xmas section.card:not(.plain), .xmas button.card {
+  border-top: 3px solid transparent;
+  background-image: linear-gradient(var(--card), var(--card)), linear-gradient(90deg, var(--red), var(--gold), var(--green));
+  background-origin: border-box; background-clip: padding-box, border-box;
+  box-shadow: 0 2px 10px rgba(20, 40, 25, 0.07);
+}
+.xmas .card.plain { background: var(--gold-soft); }
+
+/* Hero mit Tannenbaum */
+.xhero {
+  padding-top: 26px;
+  background:
+    radial-gradient(1.4px 1.4px at 12% 22%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1.2px 1.2px at 32% 64%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.6px 1.6px at 58% 18%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.1px 1.1px at 76% 46%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.3px 1.3px at 44% 88%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(70% 60% at 85% 20%, rgba(255, 209, 102, 0.22), transparent 70%),
+    linear-gradient(155deg, var(--hero-1), var(--hero-2));
+  box-shadow: 0 8px 28px rgba(8, 40, 25, 0.28);
+}
+.xhero::after { left: -14px; right: auto; top: auto; bottom: -26px; opacity: 0.08; }
+.xsnowcap {
+  position: absolute; left: 0; right: 0; top: 0; height: 16px; z-index: 1;
+  background:
+    radial-gradient(circle at 11px 0, #fdfefe 10px, transparent 10.5px) 0 0 / 22px 16px repeat-x,
+    radial-gradient(circle at 5px 0, #fdfefe 7px, transparent 7.5px) 11px 2px / 22px 14px repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12));
+}
+.xhero-body { display: flex; align-items: flex-end; gap: 8px; position: relative; z-index: 1; }
+.xhero-text { flex: 1; min-width: 0; }
+.xtree { width: 104px; height: auto; flex: 0 0 auto; margin: -6px -4px -2px 0; overflow: visible; }
+.xbulb { animation: xbulb 2.4s ease-in-out infinite; }
+@keyframes xbulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.xstarglow { animation: xglow 3s ease-in-out infinite; transform-origin: 60px 20px; }
+@keyframes xglow { 0%, 100% { opacity: 0.75; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+.xhero .hero-greet { font-size: 15px; }
+.countdown { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.countdown b { font-family: var(--serif); font-size: 46px; line-height: 1; color: #ffd166; text-shadow: 0 0 18px rgba(255, 209, 102, 0.45); font-variant-numeric: tabular-nums; }
+.countdown span { font-size: 13px; line-height: 1.25; opacity: 0.9; font-weight: 600; }
+.countdown.big span { font-family: var(--serif); font-size: 20px; font-style: italic; color: #ffd166; }
+.advent { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.advent svg { width: 84px; height: auto; overflow: visible; }
+.advent span { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd166; }
+.xflame { animation: xflame 1.1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 0 3px #ffb703); }
+@keyframes xflame { from { transform: scale(0.9, 0.95) rotate(-3deg); } to { transform: scale(1.05, 1.1) rotate(3deg); } }
+.xhero .big-verse { margin-top: 14px; }
+
+/* Tab-Leiste mit Schneekante */
+.xmas .tabs::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -7px; height: 8px; pointer-events: none;
+  background: radial-gradient(circle at 8px 8px, #fdfefe 7px, transparent 7.5px) 0 0 / 16px 8px repeat-x;
+  filter: drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.08));
+}
+.xmas .tabs button.on { color: var(--red); }
+:root.xmas[data-theme="dark"] .tabs button.on { color: var(--gold); }
+@media (prefers-color-scheme: dark) { :root.xmas:not([data-theme="light"]) .tabs button.on { color: var(--gold); } }
+.xmas .toast { background: rgba(14, 50, 34, 0.96); }
+.xmas .live.rest { background: #133a29; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xlight, .xbulb, .xstarglow, .xflame { animation: none; }
+}
