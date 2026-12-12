@@ -1,5 +1,5 @@
 // Offline-Unterstützung: erst Netz (für Updates), sonst Cache.
-const CACHE = 'fittrack-v14';
+const CACHE = 'fittrack-v15';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'training.js', 'xmas.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));

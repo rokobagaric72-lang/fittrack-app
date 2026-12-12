@@ -1219,7 +1219,19 @@ async function init() {
     toast('Fotos konnten nicht geladen werden');
   }
   navigator.storage?.persist?.().catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    const hadSW = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    // neue Version übernommen -> einmal neu laden, damit Änderungen sofort sichtbar sind
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadSW || reloaded) return;
+      reloaded = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+  }
 }
 // training.js wird nach app.js geladen, darum erst starten, wenn alles da ist
 document.addEventListener('DOMContentLoaded', init);
